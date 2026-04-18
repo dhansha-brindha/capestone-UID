@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>News & Insights - Great Finspire</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  body { background: #f5f5f5; }
+  .main-wrap { max-width: 1200px; margin: 40px auto; padding: 0 24px; }
+
+  /* FILTERS */
+  .filter-row { display: flex; gap: 10px; margin-bottom: 28px; flex-wrap: wrap; align-items: center; }
+  .filter-btn { padding: 8px 20px; border: 1.5px solid #ddd; border-radius: 20px; font-size: 0.85rem; font-weight: 600; cursor: pointer; background: #fff; color: #555; transition: all 0.2s; }
+  .filter-btn:hover, .filter-btn.active { background: #1a3a4a; color: #fff; border-color: #1a3a4a; }
+  .search-input { flex: 1; min-width: 220px; border: 1.5px solid #ddd; border-radius: 20px; padding: 8px 18px; font-size: 0.88rem; outline: none; font-family: inherit; }
+  .search-input:focus { border-color: #3bbf93; }
+
+  /* NEWS GRID */
+  .news-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-bottom: 40px; }
+
+  /* FEATURED */
+  .featured-article {
+    grid-column: 1 / -1;
+    background: #fff; border-radius: 10px; overflow: hidden;
+    border: 1px solid #e0e0e0; display: grid; grid-template-columns: 1.2fr 1fr;
+  }
+  .featured-article img { width: 100%; height: 280px; object-fit: cover; }
+  .featured-body { padding: 32px; display: flex; flex-direction: column; justify-content: center; }
+  .featured-body .tag { display: inline-flex; background: #e8f8f2; color: #0f6e56; font-size: 0.75rem; font-weight: 700; padding: 4px 12px; border-radius: 10px; margin-bottom: 14px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .featured-body h2 { font-size: 1.4rem; font-weight: 800; color: #1a3a4a; line-height: 1.4; margin-bottom: 14px; }
+  .featured-body p { font-size: 0.88rem; color: #666; line-height: 1.75; margin-bottom: 20px; }
+  .featured-body .meta { font-size: 0.78rem; color: #aaa; }
+  .btn-read { display: inline-block; background: #1a3a4a; color: #fff; padding: 10px 22px; border-radius: 5px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+  .btn-read:hover { background: #3bbf93; }
+
+  /* NEWS CARD */
+  .news-card { background: #fff; border-radius: 10px; overflow: hidden; border: 1px solid #e0e0e0; transition: box-shadow 0.2s; cursor: pointer; }
+  .news-card:hover { box-shadow: 0 6px 24px rgba(0,0,0,0.1); transform: translateY(-2px); }
+  .news-card img { width: 100%; height: 175px; object-fit: cover; }
+  .news-card-body { padding: 20px; }
+  .news-cat { display: inline-flex; padding: 3px 10px; border-radius: 10px; font-size: 0.72rem; font-weight: 700; margin-bottom: 10px; text-transform: uppercase; }
+  .cat-mf { background: #e6f1fb; color: #185fa5; }
+  .cat-mk { background: #e8f8f2; color: #0f6e56; }
+  .cat-ins { background: #fce4ec; color: #c62828; }
+  .cat-nri { background: #f3e5f5; color: #6a1b9a; }
+  .cat-tax { background: #fff3e0; color: #e65100; }
+  .news-card-body h3 { font-size: 0.95rem; font-weight: 700; color: #1a3a4a; line-height: 1.45; margin-bottom: 10px; }
+  .news-card-body p { font-size: 0.83rem; color: #666; line-height: 1.65; margin-bottom: 14px; }
+  .news-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.75rem; color: #aaa; }
+  .news-meta .read-time { background: #f5f5f5; padding: 2px 8px; border-radius: 8px; }
+
+  /* MARKET TICKER */
+  .ticker-bar { background: #1a3a4a; padding: 10px 24px; overflow: hidden; margin-bottom: 28px; border-radius: 8px; }
+  .ticker-inner { display: flex; gap: 40px; animation: ticker 25s linear infinite; white-space: nowrap; }
+  @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .ticker-item { display: flex; align-items: center; gap: 8px; font-size: 0.82rem; color: #9fbac6; }
+  .ticker-item .name { color: #fff; font-weight: 600; }
+  .ticker-item .up { color: #3bbf93; }
+  .ticker-item .dn { color: #e74c3c; }
+
+  /* PAGINATION */
+  .pagination { display: flex; justify-content: center; gap: 8px; margin-bottom: 40px; }
+  .pg-btn { padding: 8px 16px; border: 1.5px solid #ddd; border-radius: 5px; cursor: pointer; font-size: 0.85rem; background: #fff; color: #555; transition: all 0.2s; }
+  .pg-btn:hover, .pg-btn.active { background: #1a3a4a; color: #fff; border-color: #1a3a4a; }
+</style>
+</head>
+<body data-page="news">
+
+<div id="shared-nav"></div>
+
+<div class="page-header">
+  <h1>News &amp; Insights</h1>
+  <div class="breadcrumb">
+    <a href="index.html">Home</a><span class="sep">&#9679;</span>
+    <span>News &amp; Insights</span>
+  </div>
+</div>
+
+<div class="main-wrap">
+
+  <!-- MARKET TICKER -->
+  <div class="ticker-bar">
+    <div class="ticker-inner" id="ticker"></div>
+  </div>
+
+  <!-- FILTERS -->
+  <div class="filter-row">
+    <button class="filter-btn active" onclick="filterNews('all',this)">All</button>
+    <button class="filter-btn" onclick="filterNews('Mutual Funds',this)">Mutual Funds</button>
+    <button class="filter-btn" onclick="filterNews('Markets',this)">Markets</button>
+    <button class="filter-btn" onclick="filterNews('Insurance',this)">Insurance</button>
+    <button class="filter-btn" onclick="filterNews('NRI',this)">NRI</button>
+    <button class="filter-btn" onclick="filterNews('Tax',this)">Tax &amp; Planning</button>
+    <input type="text" class="search-input" placeholder="Search articles..." id="newsSearch" oninput="filterNews(currentCat,null)">
+  </div>
+
+  <!-- NEWS CONTAINER -->
+  <div id="newsContainer"></div>
+
+</div>
+
+<div id="shared-footer"></div>
+<script src="shared.js"></script>
+<script>
+const NEWS = [
+  { featured: true, cat:'Markets', img:'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=800&q=80', title:'Sensex Hits New All-Time High: What It Means for Mutual Fund Investors', excerpt:'The Sensex crossed 80,000 points for the first time this week, driven by strong FII inflows and positive quarterly earnings. Equity mutual fund investors who stayed invested through the volatility have seen significant wealth creation.', date:'April 8, 2026', readTime:'5 min read' },
+  { featured: false, cat:'Mutual Funds', img:'https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=600&q=80', title:'SIP vs Lumpsum: Which Strategy Works Best in 2026?', excerpt:'With markets at all-time highs, investors are debating whether to do SIP or invest in lumpsum. Here is a data-driven analysis.', date:'April 6, 2026', readTime:'4 min read' },
+  { featured: false, cat:'Mutual Funds', img:'https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=600&q=80', title:'Top 5 Mid Cap Funds Delivering 30%+ Returns in 2025', excerpt:'Mid cap funds have been the star performers of 2025 with several schemes delivering over 30% returns. We analyse the top performers.', date:'April 4, 2026', readTime:'6 min read' },
+  { featured: false, cat:'Tax', img:'https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=600&q=80', title:'ELSS Tax Saving Funds: Last Minute Investment Guide for FY 2025-26', excerpt:'With the financial year ending soon, it is the last chance to invest in ELSS funds and save up to ₹46,800 in tax under Section 80C.', date:'March 30, 2026', readTime:'5 min read' },
+  { featured: false, cat:'NRI', img:'https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=600&q=80', title:'NRI Investment in Indian Mutual Funds: Complete 2026 Guide', excerpt:'NRIs can now invest in Indian mutual funds more easily. Here is everything you need to know about KYC, taxation, and repatriation.', date:'March 28, 2026', readTime:'8 min read' },
+  { featured: false, cat:'Insurance', img:'https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=600&q=80', title:'Why Term Insurance is the Foundation of Any Financial Plan', excerpt:'Financial planners unanimously agree: term insurance should be the first product you buy before any investment. Here is why.', date:'March 25, 2026', readTime:'4 min read' },
+  { featured: false, cat:'Markets', img:'https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=600&q=80', title:'RBI Keeps Repo Rate Steady: What This Means for Debt Fund Investors', excerpt:'The Reserve Bank of India maintained the repo rate at 6.5% in its latest policy meeting. Debt fund investors should know how this impacts their portfolio.', date:'March 22, 2026', readTime:'4 min read' },
+  { featured: false, cat:'Mutual Funds', img:'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=600&q=80', title:'Small Cap Funds Outperform: Is Now the Right Time to Invest?', excerpt:'Small cap funds have delivered extraordinary returns, but valuations are stretched. We examine whether new investors should enter now.', date:'March 20, 2026', readTime:'5 min read' },
+  { featured: false, cat:'Tax', img:'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=600&q=80', title:'Capital Gains Tax on Mutual Funds After Budget 2025: A Practical Guide', excerpt:'The Budget 2025 brought significant changes to capital gains tax on equity and debt funds. Here is a clear, practical guide for investors.', date:'March 18, 2026', readTime:'7 min read' },
+  { featured: false, cat:'NRI', img:'https://images.unsplash.com/photo-1521737604893-d14cc237f11d?w=600&q=80', title:'NPS for NRIs: Can Non-Resident Indians Invest in National Pension System?', excerpt:'The National Pension System is one of the best retirement products in India. But can NRIs invest? We explain the rules and tax benefits.', date:'March 15, 2026', readTime:'5 min read' },
+  { featured: false, cat:'Insurance', img:'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=600&q=80', title:'Health Insurance Claim Rejections: 5 Common Reasons and How to Avoid Them', excerpt:'Nothing is worse than a health insurance claim being rejected in an emergency. Learn the common reasons and how to safeguard your policy.', date:'March 12, 2026', readTime:'6 min read' },
+  { featured: false, cat:'Mutual Funds', img:'https://images.unsplash.com/photo-1543599723-86e84893b9fc?w=600&q=80', title:'Parag Parikh Flexicap Fund: A Deep Dive into the Most Popular Fund', excerpt:'Parag Parikh Flexi Cap Fund has garnered a massive following. But is the hype justified? We analyse its portfolio, performance, and risks.', date:'March 10, 2026', readTime:'8 min read' },
+];
+
+const CAT_CLASS = { 'Mutual Funds':'cat-mf','Markets':'cat-mk','Insurance':'cat-ins','NRI':'cat-nri','Tax':'cat-tax' };
+let currentCat = 'all';
+
+// Ticker
+const TICKERS = [
+  {name:'SENSEX',val:'80,124.22',chg:'+312.45',up:true},{name:'NIFTY 50',val:'24,236.35',chg:'+89.30',up:true},
+  {name:'NIFTY MID',val:'56,234.10',chg:'-120.45',up:false},{name:'NIFTY SMALL',val:'18,456.80',chg:'+234.10',up:true},
+  {name:'USD/INR',val:'83.42',chg:'-0.12',up:false},{name:'GOLD',val:'₹72,450/10g',chg:'+230',up:true},
+  {name:'10Y G-SEC',val:'6.84%',chg:'+0.02',up:true},
+];
+const tickerHTML = [...TICKERS,...TICKERS].map(t =>
+  `<div class="ticker-item"><span class="name">${t.name}</span><span>${t.val}</span><span class="${t.up?'up':'dn'}">${t.up?'▲':'▼'} ${t.chg}</span></div>`
+).join('');
+document.getElementById('ticker').innerHTML = tickerHTML;
+
+function filterNews(cat, el) {
+  currentCat = cat;
+  if (el) { document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active')); el.classList.add('active'); }
+  renderNews();
+}
+
+function renderNews() {
+  const search = document.getElementById('newsSearch').value.toLowerCase();
+  const data = NEWS.filter(n => {
+    if (currentCat !== 'all' && n.cat !== currentCat) return false;
+    if (search && !n.title.toLowerCase().includes(search) && !n.excerpt.toLowerCase().includes(search)) return false;
+    return true;
+  });
+
+  if (!data.length) {
+    document.getElementById('newsContainer').innerHTML = '<div style="text-align:center;padding:60px;color:#aaa;font-size:1rem">No articles found.</div>';
+    return;
+  }
+
+  let html = '<div class="news-grid">';
+  data.forEach((n, i) => {
+    if (n.featured && i === 0) {
+      html += `<div class="featured-article">
+        <img src="${n.img}" alt="${n.title}" loading="lazy">
+        <div class="featured-body">
+          <span class="tag">${n.cat}</span>
+          <h2>${n.title}</h2>
+          <p>${n.excerpt}</p>
+          <div class="meta">${n.date} &nbsp;·&nbsp; ${n.readTime}</div>
+          <div style="margin-top:16px"><span class="btn-read">Read Full Article →</span></div>
+        </div>
+      </div>`;
+    } else {
+      html += `<div class="news-card">
+        <img src="${n.img}" alt="${n.title}" loading="lazy">
+        <div class="news-card-body">
+          <span class="news-cat ${CAT_CLASS[n.cat]}">${n.cat}</span>
+          <h3>${n.title}</h3>
+          <p>${n.excerpt.substring(0,120)}...</p>
+          <div class="news-meta"><span>${n.date}</span><span class="read-time">${n.readTime}</span></div>
+        </div>
+      </div>`;
+    }
+  });
+  html += '</div>';
+  document.getElementById('newsContainer').innerHTML = html;
+}
+
+renderNews();
+</script>
+</body>
+</html>

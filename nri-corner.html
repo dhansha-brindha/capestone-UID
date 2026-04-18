@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NRI Corner - Great Finspire</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="shared.css">
+<style>
+  body { background: #f5f5f5; }
+  .main-wrap { max-width: 1200px; margin: 40px auto; padding: 0 24px; }
+
+  /* HERO BANNER */
+  .nri-hero {
+    background: linear-gradient(135deg, #1a3a4a 0%, #0f2535 100%);
+    border-radius: 12px; padding: 50px; margin-bottom: 32px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center;
+  }
+  .nri-hero h2 { font-size: 2rem; font-weight: 800; color: #fff; margin-bottom: 14px; }
+  .nri-hero h2 span { color: #3bbf93; }
+  .nri-hero p { font-size: 0.92rem; color: #9fbac6; line-height: 1.75; margin-bottom: 24px; }
+  .btn-nri-cta { display: inline-block; background: #3bbf93; color: #fff; padding: 12px 28px; border-radius: 6px; font-size: 0.92rem; font-weight: 700; cursor: pointer; transition: background 0.2s; }
+  .btn-nri-cta:hover { background: #2ea87e; }
+  .nri-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .nri-stat { background: rgba(255,255,255,0.07); border-radius: 8px; padding: 18px 20px; }
+  .nri-stat .sv { font-size: 1.6rem; font-weight: 800; color: #3bbf93; }
+  .nri-stat .sl { font-size: 0.78rem; color: #9fbac6; margin-top: 4px; }
+
+  /* TABS */
+  .tab-nav { display: flex; gap: 0; background: #fff; border-radius: 8px 8px 0 0; overflow: hidden; border: 1px solid #e0e0e0; border-bottom: none; margin-bottom: 0; }
+  .tab-btn { flex: 1; padding: 14px 10px; text-align: center; font-size: 0.88rem; font-weight: 600; cursor: pointer; color: #888; background: #f9f9f9; border-bottom: 3px solid transparent; transition: all 0.2s; }
+  .tab-btn.active { color: #1a3a4a; background: #fff; border-bottom-color: #3bbf93; }
+  .tab-btn:hover { color: #3bbf93; }
+  .tab-content { background: #fff; border: 1px solid #e0e0e0; border-radius: 0 0 10px 10px; padding: 32px; margin-bottom: 32px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* CONTENT STYLES */
+  .info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 24px; }
+  .info-card { background: #f8fffe; border: 1px solid #c5ece0; border-radius: 8px; padding: 22px; }
+  .info-card h4 { font-size: 0.95rem; font-weight: 700; color: #1a3a4a; margin-bottom: 10px; }
+  .info-card p { font-size: 0.85rem; color: #555; line-height: 1.75; }
+  .info-card .ic-icon { font-size: 2rem; margin-bottom: 12px; }
+
+  .steps-list { counter-reset: steps; list-style: none; display: flex; flex-direction: column; gap: 16px; }
+  .steps-list li {
+    display: flex; gap: 16px; align-items: flex-start; padding: 16px 20px;
+    background: #f9f9f9; border-radius: 8px; border-left: 4px solid #3bbf93;
+  }
+  .steps-list li::before { counter-increment: steps; content: counter(steps); background: #1a3a4a; color: #fff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.82rem; font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+  .steps-list li .step-body h5 { font-size: 0.92rem; font-weight: 700; color: #1a3a4a; margin-bottom: 4px; }
+  .steps-list li .step-body p { font-size: 0.84rem; color: #666; line-height: 1.65; }
+
+  /* CHARTS */
+  .charts-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 28px; }
+  .chart-card { background: #fff; border-radius: 10px; border: 1px solid #e0e0e0; padding: 22px 24px; }
+  .chart-card h4 { font-size: 0.92rem; font-weight: 700; color: #1a3a4a; margin-bottom: 16px; }
+  .chart-box { position: relative; height: 240px; }
+
+  /* CURRENCY CONVERTER */
+  .converter-card { background: #fff; border-radius: 10px; border: 1px solid #e0e0e0; padding: 28px; margin-bottom: 28px; }
+  .converter-card h3 { font-size: 1.05rem; font-weight: 700; color: #1a3a4a; margin-bottom: 20px; }
+  .converter-row { display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap; }
+  .conv-group { display: flex; flex-direction: column; gap: 6px; min-width: 150px; }
+  .conv-group label { font-size: 0.82rem; font-weight: 600; color: #555; text-transform: uppercase; }
+  .conv-group input, .conv-group select { border: 1.5px solid #ddd; border-radius: 6px; padding: 10px 12px; font-size: 0.92rem; outline: none; font-family: inherit; }
+  .conv-group input:focus, .conv-group select:focus { border-color: #3bbf93; }
+  .btn-convert { background: #1a3a4a; color: #fff; border: none; padding: 10px 24px; border-radius: 6px; font-size: 0.88rem; font-weight: 600; cursor: pointer; height: 42px; align-self: flex-end; transition: background 0.2s; }
+  .btn-convert:hover { background: #3bbf93; }
+  .conv-result { margin-top: 16px; background: #e8f8f2; border-radius: 6px; padding: 14px 20px; font-size: 1.05rem; font-weight: 700; color: #1a3a4a; display: none; }
+  .conv-result.show { display: block; }
+
+  /* FAQ */
+  .faq-item { border: 1px solid #e0e0e0; border-radius: 8px; margin-bottom: 10px; overflow: hidden; }
+  .faq-question { padding: 16px 20px; font-size: 0.9rem; font-weight: 600; color: #1a3a4a; cursor: pointer; display: flex; justify-content: space-between; align-items: center; background: #fff; }
+  .faq-question:hover { background: #f8fffe; }
+  .faq-answer { font-size: 0.85rem; color: #666; line-height: 1.8; padding: 0 20px; max-height: 0; overflow: hidden; transition: max-height 0.3s ease, padding 0.3s; }
+  .faq-answer.open { max-height: 200px; padding: 4px 20px 16px; }
+  .faq-toggle { font-size: 1.3rem; color: #3bbf93; font-weight: 300; }
+</style>
+</head>
+<body data-page="nri-corner">
+
+<div id="shared-nav"></div>
+
+<div class="page-header">
+  <h1>NRI Corner</h1>
+  <div class="breadcrumb">
+    <a href="index.html">Home</a><span class="sep">&#9679;</span>
+    <span>NRI Corner</span>
+  </div>
+</div>
+
+<div class="main-wrap">
+
+  <!-- HERO -->
+  <div class="nri-hero">
+    <div>
+      <h2>Invest in India<br>from <span>Anywhere</span> in the World</h2>
+      <p>As an NRI, you can invest in Indian mutual funds, equity, and debt instruments seamlessly. Great Finspire provides end-to-end support for your India investment journey.</p>
+      <span class="btn-nri-cta">Start Investing →</span>
+    </div>
+    <div class="nri-stats">
+      <div class="nri-stat"><div class="sv">₹4.2L Cr</div><div class="sl">NRI deposits in Indian banks</div></div>
+      <div class="nri-stat"><div class="sv">32M+</div><div class="sl">NRIs across 190+ countries</div></div>
+      <div class="nri-stat"><div class="sv">0% Tax</div><div class="sl">On NRE interest income</div></div>
+      <div class="nri-stat"><div class="sv">100%</div><div class="sl">Repatriation allowed on NRE</div></div>
+    </div>
+  </div>
+
+  <!-- CURRENCY CONVERTER -->
+  <div class="converter-card">
+    <h3>💱 Currency Converter</h3>
+    <div class="converter-row">
+      <div class="conv-group">
+        <label>Amount</label>
+        <input type="number" id="convAmount" value="1000" min="1">
+      </div>
+      <div class="conv-group">
+        <label>From Currency</label>
+        <select id="convFrom">
+          <option value="USD" data-rate="83.42">USD — US Dollar</option>
+          <option value="GBP" data-rate="105.80">GBP — British Pound</option>
+          <option value="EUR" data-rate="90.25">EUR — Euro</option>
+          <option value="AED" data-rate="22.70">AED — UAE Dirham</option>
+          <option value="SGD" data-rate="62.10">SGD — Singapore Dollar</option>
+          <option value="CAD" data-rate="61.80">CAD — Canadian Dollar</option>
+          <option value="AUD" data-rate="54.20">AUD — Australian Dollar</option>
+          <option value="SAR" data-rate="22.22">SAR — Saudi Riyal</option>
+          <option value="QAR" data-rate="22.90">QAR — Qatari Riyal</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:center;padding-bottom:8px;font-size:1.2rem;color:#aaa">→</div>
+      <div class="conv-group">
+        <label>To Currency</label>
+        <select id="convTo"><option value="INR">INR — Indian Rupee</option></select>
+      </div>
+      <button class="btn-convert" onclick="convertCurrency()">Convert</button>
+    </div>
+    <div class="conv-result" id="convResult"></div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tab-nav">
+    <div class="tab-btn active" onclick="switchTab('invest',this)">How to Invest</div>
+    <div class="tab-btn" onclick="switchTab('accounts',this)">NRI Accounts</div>
+    <div class="tab-btn" onclick="switchTab('tax',this)">Taxation</div>
+    <div class="tab-btn" onclick="switchTab('charts',this)">Market Insights</div>
+    <div class="tab-btn" onclick="switchTab('faq',this)">FAQs</div>
+  </div>
+  <div class="tab-content">
+
+    <!-- HOW TO INVEST -->
+    <div class="tab-panel active" id="tab-invest">
+      <h3 style="font-size:1.1rem;font-weight:700;color:#1a3a4a;margin-bottom:20px">How NRIs Can Invest in Indian Mutual Funds</h3>
+      <ol class="steps-list">
+        <li><div class="step-body"><h5>Complete Your KYC</h5><p>Submit your passport, overseas address proof, Indian PAN, and a recent photograph. FATCA/CRS declaration is mandatory for NRIs.</p></div></li>
+        <li><div class="step-body"><h5>Open an NRE or NRO Bank Account</h5><p>You need an NRE (Non-Resident External) or NRO (Non-Resident Ordinary) account with an Indian bank to route your investments.</p></div></li>
+        <li><div class="step-body"><h5>Choose Your Investment Mode</h5><p>Select from SIP (systematic investment), lumpsum, or both. NRIs can invest on a repatriable (NRE) or non-repatriable (NRO) basis.</p></div></li>
+        <li><div class="step-body"><h5>Select Funds Based on Your Goals</h5><p>Our advisors will help you build a goal-based portfolio aligned with your risk appetite, time horizon, and tax residency status.</p></div></li>
+        <li><div class="step-body"><h5>Submit Application &amp; Start Investing</h5><p>Applications can be submitted online or by sending documents by post. Redemptions are credited back to your NRE/NRO account.</p></div></li>
+      </ol>
+    </div>
+
+    <!-- ACCOUNTS -->
+    <div class="tab-panel" id="tab-accounts">
+      <h3 style="font-size:1.1rem;font-weight:700;color:#1a3a4a;margin-bottom:20px">NRI Bank Account Types</h3>
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="ic-icon">🏦</div>
+          <h4>NRE Account</h4>
+          <p>Non-Resident External. Funds are maintained in INR. Interest income is <strong>tax-free</strong>. Fully repatriable. Best for parking foreign income in India.</p>
+        </div>
+        <div class="info-card">
+          <div class="ic-icon">🏛️</div>
+          <h4>NRO Account</h4>
+          <p>Non-Resident Ordinary. For managing India-sourced income (rent, dividends). Interest is <strong>taxable</strong> at 30%. Repatriation capped at $1M/year.</p>
+        </div>
+        <div class="info-card">
+          <div class="ic-icon">💵</div>
+          <h4>FCNR Account</h4>
+          <p>Foreign Currency Non-Resident. Maintained in foreign currency (USD/GBP/EUR). No exchange risk. Fully repatriable. Fixed deposit only.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAXATION -->
+    <div class="tab-panel" id="tab-tax">
+      <h3 style="font-size:1.1rem;font-weight:700;color:#1a3a4a;margin-bottom:20px">Taxation for NRI Mutual Fund Investors</h3>
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="ic-icon">📈</div>
+          <h4>Equity Funds — LTCG</h4>
+          <p>Gains over ₹1 lakh held &gt;1 year taxed at <strong>10% LTCG</strong> (plus surcharge). Short-term (&lt;1 year) taxed at <strong>15% STCG</strong>.</p>
+        </div>
+        <div class="info-card">
+          <div class="ic-icon">🏦</div>
+          <h4>Debt Funds</h4>
+          <p>Gains taxed as per income slab for holding &lt;3 years. For &gt;3 years, <strong>20% with indexation benefit</strong>. TDS applies at source for NRIs.</p>
+        </div>
+        <div class="info-card">
+          <div class="ic-icon">📜</div>
+          <h4>DTAA Benefits</h4>
+          <p>India has DTAA (Double Taxation Avoidance Agreement) with 90+ countries. NRIs can claim tax relief to avoid paying tax twice on the same income.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- MARKET INSIGHTS CHARTS -->
+    <div class="tab-panel" id="tab-charts">
+      <h3 style="font-size:1.1rem;font-weight:700;color:#1a3a4a;margin-bottom:20px">Market Insights for NRI Investors</h3>
+      <div class="charts-2col">
+        <div class="chart-card">
+          <h4>NRI Investment Flows into India (₹ Crore)</h4>
+          <div class="chart-box"><canvas id="nriFlowChart"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h4>Asset Class Returns — 5 Year Comparison (%)</h4>
+          <div class="chart-box"><canvas id="assetReturnChart"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="tab-panel" id="tab-faq">
+      <h3 style="font-size:1.1rem;font-weight:700;color:#1a3a4a;margin-bottom:20px">Frequently Asked Questions</h3>
+      <div id="faqList"></div>
+    </div>
+
+  </div>
+</div>
+
+<div id="shared-footer"></div>
+<script src="shared.js"></script>
+<script>
+// TAB SWITCH
+function switchTab(name, el) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  el.classList.add('active');
+  if (name === 'charts') drawCharts();
+}
+
+// CURRENCY CONVERTER
+function convertCurrency() {
+  const amount = parseFloat(document.getElementById('convAmount').value) || 0;
+  const fromEl = document.getElementById('convFrom');
+  const rate = parseFloat(fromEl.options[fromEl.selectedIndex].getAttribute('data-rate'));
+  const from = fromEl.value;
+  const result = (amount * rate).toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  const el = document.getElementById('convResult');
+  el.textContent = `${amount.toLocaleString()} ${from} = ₹${result} INR  (Rate: 1 ${from} = ₹${rate})`;
+  el.classList.add('show');
+}
+
+// CHARTS
+let chartsDrawn = false;
+function drawCharts() {
+  if (chartsDrawn) return;
+  chartsDrawn = true;
+
+  // NRI Flow chart
+  new Chart(document.getElementById('nriFlowChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: ['FY20','FY21','FY22','FY23','FY24','FY25'],
+      datasets: [
+        { label: 'NRE Deposits', data: [1420, 1180, 1680, 1920, 2240, 2680], backgroundColor: '#1a3a4a', borderRadius: 4 },
+        { label: 'NRO Deposits', data: [620, 580, 720, 840, 960, 1120], backgroundColor: '#3bbf93', borderRadius: 4 },
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 14 } } },
+      scales: {
+        x: { stacked: false, grid: { display: false } },
+        y: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { callback: v => '₹' + (v/100).toFixed(0) + 'K Cr' } }
+      }
+    }
+  });
+
+  // Asset return chart
+  new Chart(document.getElementById('assetReturnChart').getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: ['Large Cap MF','Mid Cap MF','Small Cap MF','Gold','Fixed Deposit','Real Estate'],
+      datasets: [{
+        label: '5Y Annualised Return %',
+        data: [17.2, 24.8, 31.2, 14.6, 6.5, 8.2],
+        backgroundColor: ['#185fa5','#e65100','#c62828','#f4a00a','#0f6e56','#6a1b9a'],
+        borderRadius: 5
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+      plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ' ' + c.raw + '% p.a.' } } },
+      scales: {
+        x: { grid: { color: 'rgba(0,0,0,0.05)' }, ticks: { callback: v => v + '%' } },
+        y: { grid: { display: false } }
+      }
+    }
+  });
+}
+
+// FAQs
+const FAQS = [
+  { q: 'Can NRIs invest in Indian mutual funds?', a: 'Yes, NRIs can invest in most Indian mutual funds through NRE or NRO accounts. However, NRIs based in the US and Canada face restrictions due to FATCA compliance, and only certain fund houses accept their investments.' },
+  { q: 'Is it mandatory to have a PAN card to invest?', a: 'Yes, a PAN card is mandatory for all mutual fund investments in India, including NRI investments. You can apply for PAN online through the NSDL or UTIITSL website.' },
+  { q: 'Can NRIs do SIP (Systematic Investment Plan)?', a: 'Yes, NRIs can set up SIPs by providing standing instructions to their NRE/NRO bank account. The SIP amount is auto-debited from the registered bank account on the chosen date.' },
+  { q: 'What is the TDS rate applicable to NRI mutual fund gains?', a: 'TDS is deducted at 20% on long-term capital gains from equity funds and 30% on short-term gains. For debt funds, TDS is 30% for short-term and 20% for long-term gains.' },
+  { q: 'Can NRIs repatriate their mutual fund investments?', a: 'Investments made through NRE accounts are fully repatriable. Investments through NRO accounts are repatriable up to $1 million per year after paying applicable taxes.' },
+  { q: 'What documents are needed for NRI KYC?', a: 'You need: passport copy (with VISA), overseas address proof, Indian address proof (if any), PAN card, passport-size photograph, and FATCA/CRS declaration form.' },
+];
+
+document.getElementById('faqList').innerHTML = FAQS.map(f => `
+  <div class="faq-item">
+    <div class="faq-question" onclick="toggleFAQ(this)">${f.q} <span class="faq-toggle">+</span></div>
+    <div class="faq-answer">${f.a}</div>
+  </div>
+`).join('');
+
+function toggleFAQ(el) {
+  const ans = el.nextElementSibling, tog = el.querySelector('.faq-toggle');
+  const open = ans.classList.contains('open');
+  document.querySelectorAll('.faq-answer').forEach(a => a.classList.remove('open'));
+  document.querySelectorAll('.faq-toggle').forEach(t => t.textContent = '+');
+  if (!open) { ans.classList.add('open'); tog.textContent = '−'; }
+}
+</script>
+</body>
+</html>

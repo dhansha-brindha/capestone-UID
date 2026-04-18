@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Great Finspire - Your Wealth, Our Expertise</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; color: #222; }
+
+  /* ========== NAVBAR ========== */
+  nav {
+    background: #fff;
+    border-bottom: 1px solid #e8e8e8;
+    padding: 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 90px;
+    position: sticky; top: 0; z-index: 1000;
+  }
+  .nav-logo { display: flex; flex-direction: column; }
+  .nav-logo-inner { display: flex; align-items: center; gap: 10px; }
+  .nav-logo svg { width: 60px; height: 60px; }
+  .nav-logo-text { display: flex; flex-direction: column; }
+  .nav-logo-text .brand { font-size: 1.55rem; font-weight: 800; color: #1a3a4a; line-height: 1.1; }
+  .nav-logo-text .tagline { font-size: 0.72rem; color: #3bbf93; letter-spacing: 1.5px; }
+  .nav-logo .amfi { font-size: 0.7rem; color: #555; margin-top: 4px; }
+
+  .nav-links { display: flex; align-items: center; gap: 6px; }
+  .nav-links a {
+    text-decoration: none; color: #1a3a4a; font-size: 0.92rem; font-weight: 500;
+    padding: 8px 12px; border-radius: 4px; transition: color 0.2s;
+    position: relative; display: flex; align-items: center; gap: 3px;
+  }
+  .nav-links a:hover { color: #3bbf93; }
+  .nav-links .dropdown { position: relative; }
+  .nav-links .dropdown-menu {
+    display: none; position: absolute; top: 100%; left: 0;
+    background: #fff; min-width: 180px; box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    border-radius: 4px; z-index: 999;
+  }
+  .nav-links .dropdown:hover .dropdown-menu { display: block; }
+  .nav-links .dropdown-menu a {
+    display: block; padding: 10px 16px; font-size: 0.88rem;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .nav-links .dropdown-menu a:last-child { border-bottom: none; }
+  .btn-login {
+    background: #3bbf93; color: #fff !important; border-radius: 5px;
+    padding: 9px 18px !important; font-weight: 600;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .btn-login:hover { background: #2ea87e; color: #fff !important; }
+
+  /* ========== HERO SLIDER ========== */
+  .hero {
+    position: relative; width: 100%; height: 500px; overflow: hidden;
+    background: #1a1a1a;
+  }
+  .slides { display: flex; width: 300%; height: 100%; transition: transform 0.6s ease; }
+  .slide {
+    width: 33.333%; height: 100%; position: relative;
+    display: flex; align-items: center;
+  }
+  .slide-bg {
+    position: absolute; inset: 0; background-size: cover; background-position: center;
+    filter: brightness(0.55);
+  }
+  .slide-1 .slide-bg {
+    background-image: url('https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=1400&q=80');
+  }
+  .slide-2 .slide-bg {
+    background-image: url('https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1400&q=80');
+  }
+  .slide-3 .slide-bg {
+    background-image: url('https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=1400&q=80');
+  }
+  .slide-content {
+    position: relative; z-index: 2; padding: 0 80px; max-width: 700px;
+  }
+  .slide-content h1 {
+    font-size: 2.4rem; font-weight: 800; color: #fff; line-height: 1.3; margin-bottom: 20px;
+  }
+  .slide-content h1 span { color: #3bbf93; }
+  .slide-content p {
+    color: #e0e0e0; font-size: 1rem; margin-bottom: 28px; line-height: 1.6; font-weight: 500;
+  }
+  .btn-readmore {
+    display: inline-block; padding: 12px 28px; background: #fff; color: #333;
+    text-decoration: none; font-size: 0.95rem; border: 2px solid #fff;
+    transition: all 0.2s;
+  }
+  .btn-readmore:hover { background: transparent; color: #fff; }
+
+  /* Slide arrows */
+  .slide-arrow {
+    position: absolute; top: 50%; transform: translateY(-50%);
+    background: rgba(255,255,255,0.15); border: 2px solid rgba(255,255,255,0.4);
+    color: #fff; width: 40px; height: 40px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; z-index: 10; font-size: 1.1rem; transition: background 0.2s;
+  }
+  .slide-arrow:hover { background: rgba(255,255,255,0.3); }
+  .slide-arrow.prev { left: 16px; }
+  .slide-arrow.next { right: 16px; }
+
+  /* Slide thumbnails */
+  .slide-thumbs {
+    position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 8px; z-index: 10;
+  }
+  .slide-thumb {
+    width: 42px; height: 42px; border-radius: 50%; overflow: hidden;
+    border: 2px solid rgba(255,255,255,0.6); cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .slide-thumb.active { border-color: #3bbf93; }
+  .slide-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+  /* Dynamic progress bar below hero slider */
+  .hero-progress {
+    height: 4px;
+    background: #1a3a4a;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-progress-bar {
+    position: absolute;
+    top: 0; left: 0;
+    height: 100%;
+    background: linear-gradient(to right, #3bbf93, #2ea87e);
+    width: 0%;
+    transition: width 0.1s linear;
+  }
+
+  /* ========== WELCOME SECTION ========== */
+  .welcome {
+    padding: 70px 80px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+    background: #fff;
+  }
+  .welcome h2 { font-size: 2rem; font-weight: 800; color: #1a3a4a; margin-bottom: 18px; }
+  .welcome h2 span { color: #3bbf93; }
+  .welcome p { color: #555; font-size: 0.95rem; line-height: 1.7; margin-bottom: 12px; }
+  .btn-about {
+    display: inline-block; margin-top: 10px; padding: 10px 22px;
+    background: #1a3a4a; color: #fff; text-decoration: none;
+    font-size: 0.9rem; border-radius: 4px;
+  }
+  .btn-about:hover { background: #14303e; }
+  .welcome-logo {
+    display: flex; align-items: center; justify-content: center;
+  }
+  .welcome-logo-box {
+    display: flex; align-items: center; gap: 16px;
+  }
+  .welcome-logo-box svg { width: 100px; height: 100px; }
+  .welcome-logo-text .brand { font-size: 2rem; font-weight: 800; color: #1a3a4a; }
+  .welcome-logo-text .tagline { font-size: 0.8rem; color: #3bbf93; letter-spacing: 2px; }
+
+  /* ========== SECTION TITLE ========== */
+  .section-title {
+    text-align: center; padding: 50px 0 30px;
+  }
+  .section-title h2 { font-size: 1.9rem; font-weight: 800; color: #1a3a4a; letter-spacing: 1px; }
+  .section-title h2 span { color: #3bbf93; }
+  .section-title .divider {
+    width: 40px; height: 3px; background: #1a3a4a; margin: 10px auto 0;
+  }
+
+  /* ========== SERVICES ========== */
+  .services { background: #fff; padding: 0 60px 70px; }
+  .services-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 10px;
+  }
+  .service-card { text-align: center; }
+  .service-card img {
+    width: 100%; height: 200px; object-fit: cover; border-radius: 4px;
+  }
+  .service-card h3 {
+    font-size: 0.92rem; font-weight: 800; color: #1a3a4a; margin: 14px 0 8px;
+    letter-spacing: 0.5px;
+  }
+  .service-card p {
+    font-size: 0.85rem; color: #555; line-height: 1.6; margin-bottom: 14px;
+    text-align: center;
+  }
+  .btn-dark {
+    display: inline-block; padding: 8px 20px; background: #1a3a4a; color: #fff;
+    text-decoration: none; font-size: 0.82rem; border-radius: 3px;
+  }
+  .btn-dark:hover { background: #14303e; }
+
+  /* Teal progress bar below services */
+  .teal-bar {
+    height: 4px; width: 80px; margin: 20px auto 0; border-radius: 2px;
+    background: linear-gradient(to right, #3bbf93, #1a3a4a);
+    animation: tealPulse 2s ease-in-out infinite;
+  }
+  @keyframes tealPulse {
+    0%,100% { width: 80px; opacity: 1; }
+    50% { width: 140px; opacity: 0.7; }
+  }
+
+  /* ========== SIP CALCULATOR ========== */
+  .sip-section { background: #fff; padding: 30px 60px 60px; }
+  .sip-box {
+    background: #e8f8f2; border: 1px solid #c5ece0;
+    padding: 28px 40px; border-radius: 4px; margin-bottom: 30px;
+    display: flex; align-items: center; justify-content: center; gap: 40px; flex-wrap: wrap;
+  }
+  .sip-field { display: flex; align-items: center; gap: 12px; }
+  .sip-field label { font-size: 0.95rem; color: #333; white-space: nowrap; }
+  .sip-field input, .sip-field select {
+    border: none; border-bottom: 2px solid #999; background: transparent;
+    font-size: 1rem; color: #333; padding: 4px 8px; min-width: 120px;
+    outline: none; text-align: center;
+  }
+  .sip-field select { min-width: 100px; cursor: pointer; }
+  #sip-chart-container {
+    position: relative; height: 380px; width: 100%; margin-top: 10px;
+  }
+  .sip-result {
+    text-align: center; font-size: 1rem; font-weight: 600; color: #1a3a4a;
+    margin-top: 16px; padding: 14px 20px; background: #e8f8f2;
+    border-radius: 6px; border: 1px solid #c5ece0; line-height: 1.8;
+  }
+  .sip-result span { color: #0f6e56; font-weight: 800; }
+
+  /* ========== LATEST BLOG ========== */
+  .blog-section { background: #e8f8f2; padding: 50px 60px 60px; }
+  .blog-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 10px;
+  }
+  .blog-card {
+    background: #fff; border-bottom: 4px solid #1a3a4a; overflow: hidden;
+  }
+  .blog-card img { width: 100%; height: 220px; object-fit: cover; }
+  .blog-body { padding: 18px 18px 20px; }
+  .blog-body h3 {
+    font-size: 0.95rem; font-weight: 800; color: #1a3a4a; margin-bottom: 10px;
+    letter-spacing: 0.3px;
+  }
+  .blog-body p { font-size: 0.85rem; color: #555; line-height: 1.6; margin-bottom: 14px; }
+  .btn-teal {
+    display: inline-block; padding: 8px 18px; background: #3bbf93; color: #fff;
+    text-decoration: none; font-size: 0.82rem; border-radius: 3px;
+  }
+  .btn-teal:hover { background: #2ea87e; }
+
+  /* ========== PARTNERS ========== */
+  .partners { background: #fff; padding: 50px 60px 60px; }
+  .partners-scroll-wrapper { overflow: hidden; margin-top: 20px; }
+  .partners-track {
+    display: flex; gap: 20px; animation: scroll-partners 22s linear infinite;
+    width: max-content;
+  }
+  .partners-track:hover { animation-play-state: paused; }
+  @keyframes scroll-partners {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .partner-card {
+    min-width: 200px; height: 90px; border: 1px solid #e0e0e0; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; padding: 12px 18px;
+    background: #fff;
+  }
+  .partner-card img { max-width: 160px; max-height: 60px; object-fit: contain; }
+
+  /* ========== FOOTER ========== */
+  footer {
+    background: #0d2233;
+    background-image: radial-gradient(ellipse at 30% 50%, rgba(59,191,147,0.07) 0%, transparent 60%);
+    color: #ccc; padding: 60px 80px 0;
+  }
+  .footer-grid {
+    display: grid; grid-template-columns: 2fr 2fr 1.5fr 1.5fr 1.5fr; gap: 30px;
+    padding-bottom: 40px;
+  }
+  .footer-col h4 { color: #fff; font-size: 1rem; font-weight: 700; margin-bottom: 18px; }
+  .footer-col p, .footer-col address {
+    font-size: 0.84rem; line-height: 1.8; font-style: normal; color: #bbb;
+  }
+  .footer-col .contact-line {
+    display: flex; align-items: center; gap: 8px; font-size: 0.84rem; color: #bbb; margin-top: 8px;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li {
+    padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.08);
+    font-size: 0.84rem;
+  }
+  .footer-col ul li a { color: #bbb; text-decoration: none; }
+  .footer-col ul li a:hover { color: #3bbf93; }
+
+  .app-buttons { display: flex; gap: 16px; margin-top: 30px; flex-wrap: wrap; }
+  .app-btn {
+    display: flex; align-items: center; gap: 10px;
+    background: #000; color: #fff; border: 1px solid #555;
+    border-radius: 8px; padding: 8px 18px; text-decoration: none; min-width: 150px;
+  }
+  .app-btn svg { width: 24px; height: 24px; flex-shrink: 0; }
+  .app-btn .app-text { display: flex; flex-direction: column; }
+  .app-btn .app-text small { font-size: 0.65rem; color: #ccc; }
+  .app-btn .app-text strong { font-size: 0.9rem; }
+
+  .footer-amfi {
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding: 24px 0; display: flex; align-items: center; gap: 18px;
+    flex-wrap: wrap;
+  }
+  .amfi-logo {
+    width: 58px; height: 58px; border: 2px solid #3bbf93;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; font-weight: 800; color: #3bbf93; text-align: center;
+    letter-spacing: 1px;
+  }
+  .footer-amfi p { font-size: 0.78rem; color: #bbb; line-height: 1.6; flex: 1; }
+
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding: 16px 0; display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 8px;
+  }
+  .footer-bottom p { font-size: 0.78rem; color: #888; }
+  .footer-bottom a { color: #3bbf93; text-decoration: none; }
+
+  .scroll-top {
+    position: fixed; bottom: 30px; right: 30px;
+    background: #1a3a4a; color: #fff; border: none; width: 42px; height: 42px;
+    border-radius: 4px; cursor: pointer; font-size: 1.1rem; z-index: 999;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .scroll-top:hover { background: #3bbf93; }
+</style>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body data-page="index">
+
+<!-- ========== NAVBAR ========== -->
+<div id="shared-nav"></div>
+
+<!-- ========== HERO SLIDER ========== -->
+<div class="hero">
+  <div class="slides" id="slides">
+    <div class="slide slide-1">
+      <div class="slide-bg"></div>
+      <div class="slide-content">
+        <h1>We help you select the <span>Best Mutual Fund Schemes.</span></h1>
+        <p>Mutual Funds have Investment Solution from 1 day to many years.<br>
+        We suggest you schemes based on your Investment Needs and Goals.</p>
+        <a href="#" class="btn-readmore">Read More</a>
+      </div>
+    </div>
+    <div class="slide slide-2">
+      <div class="slide-bg"></div>
+      <div class="slide-content">
+        <h1>Start Your <span>SIP Journey</span> Today.</h1>
+        <p>Systematic Investment Plans help you build wealth steadily over time.<br>
+        Invest as little as ₹500 per month and watch your money grow.</p>
+        <a href="#" class="btn-readmore">Read More</a>
+      </div>
+    </div>
+    <div class="slide slide-3">
+      <div class="slide-bg"></div>
+      <div class="slide-content">
+        <h1>Secure Your Family's <span>Financial Future.</span></h1>
+        <p>From health insurance to life insurance and wealth planning.<br>
+        We provide complete financial solutions tailored to your needs.</p>
+        <a href="#" class="btn-readmore">Read More</a>
+      </div>
+    </div>
+  </div>
+
+  <button class="slide-arrow prev" onclick="changeSlide(-1)">&#8249;</button>
+  <button class="slide-arrow next" onclick="changeSlide(1)">&#8250;</button>
+
+  <div class="slide-thumbs">
+    <div class="slide-thumb active" onclick="goSlide(0)">
+      <img src="https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=80&q=60" alt="">
+    </div>
+    <div class="slide-thumb" onclick="goSlide(1)">
+      <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=80&q=60" alt="">
+    </div>
+    <div class="slide-thumb" onclick="goSlide(2)">
+      <img src="https://images.unsplash.com/photo-1560472354-b33ff0c44a43?w=80&q=60" alt="">
+    </div>
+  </div>
+</div>
+<div class="hero-progress"><div class="hero-progress-bar" id="heroProgressBar"></div></div>
+
+<!-- ========== WELCOME SECTION ========== -->
+<section class="welcome">
+  <div>
+    <h2>Welcome To <span>Great Finspire</span></h2>
+    <p>Expert in financial planning, wealth management, and client empowerment. Great Finspire brings together 20+ years of industry expertise to help you grow and protect your wealth.</p>
+    <p>Arjun K is the FOUNDER & CEO of Great Finspire. He has over two decades of rich experience in Banking and Wealth Management.</p>
+    <a href="about.html" class="btn-about">About us</a>
+  </div>
+  <div class="welcome-logo">
+    <div class="welcome-logo-box">
+      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="50,6 90,28 90,72 50,94 10,72 10,28" fill="none" stroke="#3bbf93" stroke-width="4"/>
+        <rect x="28" y="36" width="10" height="30" fill="#1a3a4a"/>
+        <rect x="43" y="24" width="10" height="42" fill="#3bbf93"/>
+        <rect x="58" y="44" width="10" height="22" fill="#1a3a4a"/>
+      </svg>
+      <div class="welcome-logo-text">
+        <div class="brand">Great Finspire</div>
+        <div class="tagline">Your Wealth, Our Expertise</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== OUR SERVICES ========== -->
+<section class="services">
+  <div class="section-title">
+    <h2>OUR <span>SERVICES</span></h2>
+    <div class="divider"></div>
+  </div>
+  <div class="services-grid">
+    <div class="service-card">
+      <img src="https://images.unsplash.com/photo-1579621970795-87facc2f976d?w=500&q=80" alt="Mutual Funds">
+      <h3>MUTUAL FUNDS</h3>
+      <p>Mutual funds are financial instruments which invest in a portfolio of securities. These securities ...</p>
+      <a href="mutual-fund.html" class="btn-dark">Read more</a>
+    </div>
+    <div class="service-card">
+      <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=500&q=80" alt="AIF">
+      <h3>AIF</h3>
+      <p>Alternative Investment Funds or AIF in short, are defined as privately pooled investment funds and ...</p>
+      <a href="aif.html" class="btn-dark">Read more</a>
+    </div>
+    <div class="service-card">
+      <img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=500&q=80" alt="Health Insurance">
+      <h3>HEALTH INSURANCE</h3>
+      <p>Health insurance is the insurance which protects us from any health emergencies & incurred ...</p>
+      <a href="health-insurance.html" class="btn-dark">Read more</a>
+    </div>
+    <div class="service-card">
+      <img src="https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=500&q=80" alt="Life Insurance">
+      <h3>LIFE INSURANCE</h3>
+      <p>Life is unpredictable. So, it is important to ensure that your family and loved ones are taken care of ...</p>
+      <a href="life-insurance.html" class="btn-dark">Read more</a>
+    </div>
+  </div>
+  <div class="teal-bar"></div>
+</section>
+
+<!-- ========== SIP CALCULATOR ========== -->
+<section class="sip-section">
+  <div class="section-title">
+    <h2>SIP <span>CALCULATOR</span></h2>
+    <div class="divider"></div>
+  </div>
+  <div class="sip-box">
+    <div class="sip-field">
+      <label>Monthly Savings (Rs.)</label>
+      <input type="number" id="sipAmount" value="25000" min="500" step="500" oninput="calcSIP()" onchange="calcSIP()">
+    </div>
+    <div class="sip-field">
+      <label>Investment period (Yrs)</label>
+      <select id="sipPeriod" onchange="calcSIP()">
+        <option value="5">5</option>
+        <option value="10">10</option>
+        <option value="15">15</option>
+        <option value="20" selected>20</option>
+        <option value="25">25</option>
+        <option value="30">30</option>
+      </select>
+    </div>
+    <div class="sip-field">
+      <label>Annual Return (%)</label>
+      <select id="sipReturn" onchange="calcSIP()">
+        <option value="8">8%</option>
+        <option value="10">10%</option>
+        <option value="12" selected>12%</option>
+        <option value="14">14%</option>
+        <option value="15">15%</option>
+        <option value="18">18%</option>
+      </select>
+    </div>
+    <button onclick="calcSIP()" style="background:#1a3a4a;color:#fff;border:none;padding:10px 24px;border-radius:5px;font-size:0.9rem;font-weight:700;cursor:pointer;transition:background .2s" onmouseover="this.style.background='#3bbf93'" onmouseout="this.style.background='#1a3a4a'">Calculate</button>
+  </div>
+  <div id="sip-chart-container">
+    <canvas id="sipChart"></canvas>
+  </div>
+  <div class="sip-result" id="sipResult"></div>
+</section>
+
+<!-- ========== LATEST BLOG ========== -->
+<section class="blog-section">
+  <div class="section-title">
+    <h2>LATEST <span>BLOG</span></h2>
+    <div class="divider"></div>
+  </div>
+  <div class="blog-grid">
+    <div class="blog-card">
+      <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=600&q=80" alt="SIP or Lumpsum">
+      <div class="blog-body">
+        <h3>SIP OR LUMPSUM: WHICH IS A BETTER OPTION...</h3>
+        <p>SIP involves investing a fixed amount periodically, making it an accessible and ...</p>
+        <a href="#" class="btn-teal">View Details</a>
+      </div>
+    </div>
+    <div class="blog-card">
+      <img src="https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?w=600&q=80" alt="Mid Cap Funds">
+      <div class="blog-body">
+        <h3>IMPORTANCE OF HAVING MID CAP FUNDS IN YO...</h3>
+        <p>Midcap funds have always been popular with retail investors. Its popularity has ...</p>
+        <a href="#" class="btn-teal">View Details</a>
+      </div>
+    </div>
+    <div class="blog-card">
+      <img src="https://images.unsplash.com/photo-1488521787991-ed7bbaae773c?w=600&q=80" alt="Children">
+      <div class="blog-body">
+        <h3>PLANTING DREAMS EARLY : THIS CHILDREN'S ...</h3>
+        <p>Every November, as we celebrate Children's Day, we honour the innocence, joy, an...</p>
+        <a href="#" class="btn-teal">View Details</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== OUR PARTNERS ========== -->
+<section class="partners">
+  <div class="section-title">
+    <h2>OUR <span>PARTNERS</span></h2>
+    <div class="divider"></div>
+  </div>
+  <div class="partners-scroll-wrapper">
+    <div class="partners-track" id="partnersTrack">
+      <!-- Row 1 partners (duplicated for infinite scroll) -->
+      <div class="partner-card"><img src="https://www.amfiindia.com/Themes/Theme1/images/amc-logos/Aditya%20Birla%20Sun%20Life.png" alt="Aditya Birla" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=font-size:0.75rem;color:#555;text-align:center;font-weight:600>Aditya Birla Sun Life MF</span>'"></div>
+      <div class="partner-card"><img src="https://www.amfiindia.com/Themes/Theme1/images/amc-logos/Axis%20Mutual%20Fund.png" alt="Axis MF" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=font-size:0.75rem;color:#555;text-align:center;font-weight:600>Axis Mutual Fund</span>'"></div>
+      <div class="partner-card"><img src="https://www.amfiindia.com/Themes/Theme1/images/amc-logos/Bank%20of%20India.png" alt="Bank of India MF" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=font-size:0.75rem;color:#555;text-align:center;font-weight:600>Bank of India MF</span>'"></div>
+      <div class="partner-card"><img src="https://www.amfiindia.com/Themes/Theme1/images/amc-logos/Baroda%20BNP%20Paribas.png" alt="Baroda BNP" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=font-size:0.75rem;color:#555;text-align:center;font-weight:600>Baroda BNP Paribas MF</span>'"></div>
+      <div class="partner-card"><img src="https://www.amfiindia.com/Themes/Theme1/images/amc-logos/Bandhan%20Mutual%20Fund.png" alt="Bandhan MF" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=font-size:0.75rem;color:#555;text-align:center;font-weight:600>Bandhan Mutual Fund</span>'"></div>
+      <div class="partner-card"><img src="https://www.amfiindia.com/Themes/Theme1/images/amc-logos/Canara%20Robeco.png" alt="Canara Robeco" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=font-size:0.75rem;color:#555;text-align:center;font-weight:600>Canara Robeco MF</span>'"></div>
+      <div class="partner-card"><img src="https://www.amfiindia.com/Themes/Theme1/images/amc-logos/DSP.png" alt="DSP MF" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=font-size:0.75rem;color:#555;text-align:center;font-weight:600>DSP Mutual Fund</span>'"></div>
+      <div class="partner-card"><img src="https://www.amfiindia.com/Themes/Theme1/images/amc-logos/Edelweiss.png" alt="Edelweiss" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=font-size:0.75rem;color:#555;text-align:center;font-weight:600>Edelweiss MF</span>'"></div>
+      <div class="partner-card"><img src="https://www.amfiindia.com/Themes/Theme1/images/amc-logos/Franklin%20Templeton.png" alt="Franklin Templeton" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=font-size:0.75rem;color:#555;text-align:center;font-weight:600>Franklin Templeton</span>'"></div>
+      <div class="partner-card"><img src="https://www.amfiindia.com/Themes/Theme1/images/amc-logos/HDFC.png" alt="HDFC MF" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=font-size:0.75rem;color:#555;text-align:center;font-weight:600>HDFC Mutual Fund</span>'"></div>
+      <div class="partner-card"><img src="https://www.amfiindia.com/Themes/Theme1/images/amc-logos/HSBC.png" alt="HSBC MF" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=font-size:0.75rem;color:#555;text-align:center;font-weight:600>HSBC Mutual Fund</span>'"></div>
+      <div class="partner-card"><img src="https://www.amfiindia.com/Themes/Theme1/images/amc-logos/ICICI%20Prudential.png" alt="ICICI Prudential" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=font-size:0.75rem;color:#555;text-align:center;font-weight:600>ICICI Prudential MF</span>'"></div>
+      <!-- Duplicate for seamless loop -->
+      <div class="partner-card"><img src="https://www.amfiindia.com/Themes/Theme1/images/amc-logos/Aditya%20Birla%20Sun%20Life.png" alt="Aditya Birla" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=font-size:0.75rem;color:#555;text-align:center;font-weight:600>Aditya Birla Sun Life MF</span>'"></div>
+      <div class="partner-card"><img src="https://www.amfiindia.com/Themes/Theme1/images/amc-logos/Axis%20Mutual%20Fund.png" alt="Axis MF" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=font-size:0.75rem;color:#555;text-align:center;font-weight:600>Axis Mutual Fund</span>'"></div>
+      <div class="partner-card"><img src="https://www.amfiindia.com/Themes/Theme1/images/amc-logos/Bank%20of%20India.png" alt="Bank of India MF" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=font-size:0.75rem;color:#555;text-align:center;font-weight:600>Bank of India MF</span>'"></div>
+      <div class="partner-card"><img src="https://www.amfiindia.com/Themes/Theme1/images/amc-logos/Baroda%20BNP%20Paribas.png" alt="Baroda BNP" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=font-size:0.75rem;color:#555;text-align:center;font-weight:600>Baroda BNP Paribas MF</span>'"></div>
+      <div class="partner-card"><img src="https://www.amfiindia.com/Themes/Theme1/images/amc-logos/Bandhan%20Mutual%20Fund.png" alt="Bandhan MF" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=font-size:0.75rem;color:#555;text-align:center;font-weight:600>Bandhan Mutual Fund</span>'"></div>
+      <div class="partner-card"><img src="https://www.amfiindia.com/Themes/Theme1/images/amc-logos/Canara%20Robeco.png" alt="Canara Robeco" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=font-size:0.75rem;color:#555;text-align:center;font-weight:600>Canara Robeco MF</span>'"></div>
+      <div class="partner-card"><img src="https://www.amfiindia.com/Themes/Theme1/images/amc-logos/DSP.png" alt="DSP MF" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=font-size:0.75rem;color:#555;text-align:center;font-weight:600>DSP Mutual Fund</span>'"></div>
+      <div class="partner-card"><img src="https://www.amfiindia.com/Themes/Theme1/images/amc-logos/Edelweiss.png" alt="Edelweiss" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=font-size:0.75rem;color:#555;text-align:center;font-weight:600>Edelweiss MF</span>'"></div>
+      <div class="partner-card"><img src="https://www.amfiindia.com/Themes/Theme1/images/amc-logos/Franklin%20Templeton.png" alt="Franklin Templeton" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=font-size:0.75rem;color:#555;text-align:center;font-weight:600>Franklin Templeton</span>'"></div>
+      <div class="partner-card"><img src="https://www.amfiindia.com/Themes/Theme1/images/amc-logos/HDFC.png" alt="HDFC MF" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=font-size:0.75rem;color:#555;text-align:center;font-weight:600>HDFC Mutual Fund</span>'"></div>
+      <div class="partner-card"><img src="https://www.amfiindia.com/Themes/Theme1/images/amc-logos/HSBC.png" alt="HSBC MF" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=font-size:0.75rem;color:#555;text-align:center;font-weight:600>HSBC Mutual Fund</span>'"></div>
+      <div class="partner-card"><img src="https://www.amfiindia.com/Themes/Theme1/images/amc-logos/ICICI%20Prudential.png" alt="ICICI Prudential" onerror="this.style.display='none';this.parentNode.innerHTML='<span style=font-size:0.75rem;color:#555;text-align:center;font-weight:600>ICICI Prudential MF</span>'"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== FOOTER ========== -->
+
+<div id="shared-footer"></div>
+
+
+<script>
+// ======== SLIDER + DYNAMIC PROGRESS BAR ========
+var currentSlide = 0;
+var totalSlides = 3;
+var SLIDE_DURATION = 4000; // ms per slide
+var slidesEl = document.getElementById('slides');
+var thumbs = document.querySelectorAll('.slide-thumb');
+var progressBar = null;
+var progressAnim = null;
+var progressStart = null;
+
+function goSlide(n) {
+  currentSlide = n;
+  if (slidesEl) slidesEl.style.transform = 'translateX(-' + (currentSlide * 33.333) + '%)';
+  thumbs.forEach(function(t, i) { t.classList.toggle('active', i === currentSlide); });
+  startProgress();
+}
+
+function changeSlide(dir) {
+  currentSlide = (currentSlide + dir + totalSlides) % totalSlides;
+  goSlide(currentSlide);
+}
+
+// Animate the progress bar filling across SLIDE_DURATION ms
+function startProgress() {
+  progressBar = document.getElementById('heroProgressBar');
+  if (!progressBar) return;
+  if (progressAnim) cancelAnimationFrame(progressAnim);
+  progressBar.style.transition = 'none';
+  progressBar.style.width = '0%';
+  progressStart = null;
+  function step(ts) {
+    if (!progressStart) progressStart = ts;
+    var elapsed = ts - progressStart;
+    var pct = Math.min((elapsed / SLIDE_DURATION) * 100, 100);
+    if (progressBar) progressBar.style.width = pct + '%';
+    if (pct < 100) {
+      progressAnim = requestAnimationFrame(step);
+    }
+  }
+  progressAnim = requestAnimationFrame(step);
+}
+
+// Auto-slide every SLIDE_DURATION ms
+var slideTimer = setInterval(function() { changeSlide(1); }, SLIDE_DURATION);
+
+// Start progress on page load
+if (document.readyState === 'complete') {
+  startProgress();
+} else {
+  window.addEventListener('load', startProgress);
+}
+
+// ======== SIP CALCULATOR ========
+var sipChartObj = null;
+
+function formatIndian(num) {
+  num = Math.round(num);
+  if (num >= 10000000) return (num/10000000).toFixed(2) + ' Cr';
+  if (num >= 100000)   return (num/100000).toFixed(2) + ' L';
+  var s = num.toString(), res = '';
+  if (s.length <= 3) return s;
+  res = s.slice(-3); s = s.slice(0,-3);
+  while (s.length > 2) { res = s.slice(-2) + ',' + res; s = s.slice(0,-2); }
+  return s + ',' + res;
+}
+
+function calcSIP() {
+  var monthly   = parseFloat(document.getElementById('sipAmount').value) || 25000;
+  var years     = parseInt(document.getElementById('sipPeriod').value)   || 20;
+  var annualRate= parseFloat(document.getElementById('sipReturn').value) || 12;
+  var r         = annualRate / 12 / 100;
+  var startYear = new Date().getFullYear();
+
+  var labels = [], totalValues = [], invested = [];
+  for (var y = 0; y <= years; y++) {
+    var n = y * 12;
+    labels.push(startYear + y);
+    var inv = monthly * n;
+    var val = n === 0 ? 0 : monthly * ((Math.pow(1 + r, n) - 1) / r) * (1 + r);
+    invested.push(Math.round(inv));
+    totalValues.push(Math.round(val));
+  }
+
+  var finalValue = totalValues[totalValues.length - 1];
+  var totalInvested = invested[invested.length - 1];
+
+  document.getElementById('sipResult').innerHTML =
+    'Monthly SIP: <span>Rs. ' + formatIndian(monthly) + '</span> &nbsp;|&nbsp; ' +
+    'Period: <span>' + years + ' yrs</span> &nbsp;|&nbsp; ' +
+    'Invested: <span>Rs. ' + formatIndian(totalInvested) + '</span> &nbsp;→&nbsp; ' +
+    'Grows to: <span>Rs. ' + formatIndian(finalValue) + '/-</span>';
+
+  // Wait for Chart.js to be available
+  if (typeof Chart === 'undefined') {
+    setTimeout(calcSIP, 500);
+    return;
+  }
+
+  var canvas = document.getElementById('sipChart');
+  if (!canvas) return;
+
+  if (sipChartObj) {
+    try { sipChartObj.destroy(); } catch(e) {}
+    sipChartObj = null;
+  }
+
+  try {
+    sipChartObj = new Chart(canvas.getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Total SIP Value',
+            data: totalValues,
+            borderColor: '#4fa8d8',
+            backgroundColor: 'rgba(79,168,216,0.18)',
+            fill: true, tension: 0.4, pointRadius: 0, borderWidth: 2.5
+          },
+          {
+            label: 'Amount Invested',
+            data: invested,
+            borderColor: '#3bbf93',
+            backgroundColor: 'rgba(59,191,147,0.12)',
+            fill: true, tension: 0.4, pointRadius: 0, borderWidth: 2.5
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: { usePointStyle: true, pointStyle: 'circle', padding: 20 }
+          },
+          tooltip: {
+            callbacks: {
+              label: function(ctx) {
+                return ' ' + ctx.dataset.label + ': Rs. ' + formatIndian(ctx.raw);
+              }
+            }
+          }
+        },
+        scales: {
+          x: { grid: { color: 'rgba(0,0,0,0.05)' } },
+          y: {
+            grid: { color: 'rgba(0,0,0,0.05)' },
+            ticks: {
+              callback: function(value) {
+                if (value >= 10000000) return 'Rs.' + (value/10000000).toFixed(1) + 'Cr';
+                if (value >= 100000)   return 'Rs.' + (value/100000).toFixed(1) + 'L';
+                return value.toLocaleString('en-IN');
+              }
+            }
+          }
+        }
+      }
+    });
+  } catch(e) {
+    console.error('SIP Chart error:', e);
+  }
+}
+
+// Run calcSIP after everything is loaded
+function initSIP() {
+  if (typeof Chart === 'undefined') {
+    setTimeout(initSIP, 300);
+    return;
+  }
+  calcSIP();
+}
+
+if (document.readyState === 'complete') {
+  initSIP();
+} else {
+  window.addEventListener('load', initSIP);
+}
+</script>
+
+<script src="shared.js"></script>
+</body>
+</html>

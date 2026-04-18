@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard - Great Finspire</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="shared.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f2f5;color:#222;min-height:100vh}
+
+/* ── TOP BAR ── */
+.topbar{background:#1a3a4a;padding:0 28px;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:100}
+.tb-logo{display:flex;align-items:center;gap:10px}
+.tb-logo svg{width:34px;height:34px}
+.tb-logo .tl-name{font-size:1rem;font-weight:800;color:#fff}
+.tb-logo .tl-sub{font-size:.65rem;color:#3bbf93;text-transform:uppercase;letter-spacing:.5px}
+.tb-nav{display:flex;gap:4px}
+.tn{padding:6px 14px;font-size:.82rem;font-weight:600;color:#9fbac6;border-radius:4px;cursor:pointer;transition:all .2s}
+.tn:hover,.tn.active{background:rgba(59,191,147,.18);color:#3bbf93}
+.tb-user{display:flex;align-items:center;gap:12px}
+.u-av{width:34px;height:34px;background:#3bbf93;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.9rem;font-weight:800;color:#fff;cursor:pointer}
+.u-name{font-size:.82rem;color:#9fbac6;font-weight:500}
+.btn-out{background:transparent;border:1px solid #556;color:#9fbac6;padding:5px 12px;border-radius:4px;font-size:.75rem;cursor:pointer;font-family:inherit;transition:all .2s}
+.btn-out:hover{background:rgba(255,255,255,.08);color:#fff}
+
+/* ── LAYOUT ── */
+.dash{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 60px)}
+
+/* ── SIDEBAR ── */
+.sidebar{background:#fff;border-right:1px solid #e8e8e8;padding:16px 0}
+.sb-sec{padding:6px 16px;font-size:.68rem;color:#bbb;font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-top:8px}
+.sb-item{display:flex;align-items:center;gap:10px;padding:10px 20px;font-size:.83rem;color:#555;cursor:pointer;transition:all .2s;font-weight:500;border-right:3px solid transparent}
+.sb-item:hover,.sb-item.active{background:#e8f8f2;color:#17a97e;border-right-color:#3bbf93}
+.sb-icon{font-size:1rem;width:18px;text-align:center}
+.sb-badge{margin-left:auto;background:#3bbf93;color:#fff;font-size:.65rem;font-weight:700;padding:2px 6px;border-radius:8px}
+
+/* ── MAIN ── */
+.main{padding:22px;overflow-y:auto}
+.pg{display:none}.pg.active{display:block}
+
+/* ── STAT CARDS ── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+.sc{background:#fff;border-radius:8px;border:1px solid #eee;padding:18px 20px;position:relative;overflow:hidden}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.sc.g::before{background:#3bbf93}.sc.b::before{background:#185fa5}.sc.a::before{background:#f4a00a}.sc.r::before{background:#e74c3c}
+.sc .sl{font-size:.72rem;color:#aaa;text-transform:uppercase;letter-spacing:.3px;margin-bottom:6px;font-weight:600}
+.sc .sv{font-size:1.4rem;font-weight:800;color:#1a3a4a}
+.sc .ss{font-size:.75rem;font-weight:600;margin-top:3px}
+.sc .si{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-size:2rem;opacity:.1}
+
+/* ── SECTION HEADER ── */
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.sh h3{font-size:.95rem;font-weight:700;color:#1a3a4a}
+.sh h4{font-size:.88rem;font-weight:700;color:#1a3a4a}
+.btn{border:none;padding:7px 16px;border-radius:5px;font-size:.78rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s}
+.btn.dark{background:#1a3a4a;color:#fff}.btn.dark:hover{background:#3bbf93}
+.btn.green{background:#3bbf93;color:#fff}.btn.green:hover{background:#2ea87e}
+.btn.outline{background:#fff;color:#1a3a4a;border:1.5px solid #1a3a4a}.btn.outline:hover{background:#1a3a4a;color:#fff}
+.btn.red{background:#e74c3c;color:#fff}.btn.red:hover{background:#c0392b}
+
+/* ── CHART GRID ── */
+.cgrid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-bottom:20px}
+.cc{background:#fff;border-radius:8px;border:1px solid #eee;padding:18px}
+.cc h4{font-size:.82rem;font-weight:700;color:#1a3a4a;margin-bottom:12px}
+.ch{position:relative;height:220px}
+
+/* ── TABLE ── */
+.tc{background:#fff;border-radius:8px;border:1px solid #eee;padding:18px;margin-bottom:16px}
+.tc h4{font-size:.82rem;font-weight:700;color:#1a3a4a;margin-bottom:12px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.8rem}
+thead tr{background:#1a3a4a}
+thead th{color:#fff;padding:10px 12px;text-align:left;font-weight:600;white-space:nowrap}
+tbody tr{cursor:pointer;transition:background .1s}
+tbody tr:hover{background:#f8fffe}
+tbody td{padding:9px 12px;border-bottom:1px solid #f5f5f5;color:#444;white-space:nowrap}
+.pos{color:#17a97e;font-weight:600}.neg{color:#e74c3c;font-weight:600}
+.badge{display:inline-flex;padding:2px 8px;border-radius:8px;font-size:.68rem;font-weight:700}
+.bdg-buy{background:#e8f9f3;color:#0f6e56}.bdg-sip{background:#e6f1fb;color:#185fa5}.bdg-sell{background:#fdecea;color:#a32d2d}
+.bdg-lc{background:#e6f1fb;color:#185fa5}.bdg-mc{background:#fff3e0;color:#e65100}.bdg-sc{background:#fce4ec;color:#c62828}.bdg-mx{background:#e8f5e9;color:#2e7d32}.bdg-el{background:#f3e5f5;color:#6a1b9a}.bdg-db{background:#e8f8f2;color:#0f6e56}
+
+/* ── FUND CARDS ── */
+.fund-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.fund-card{background:#fff;border-radius:8px;border:1px solid #eee;padding:16px;cursor:pointer;transition:all .2s}
+.fund-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.08);border-color:#3bbf93}
+.fc-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.fc-name{font-size:.82rem;font-weight:700;color:#1a3a4a;line-height:1.4;max-width:200px}
+.fc-nav{font-size:1.1rem;font-weight:800;color:#1a3a4a;text-align:right}
+.fc-chg{font-size:.72rem;font-weight:600;text-align:right;margin-top:2px}
+.fc-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:10px 0;border-top:1px solid #f5f5f5;margin-top:8px}
+.fc-stat .fss{font-size:.65rem;color:#aaa;margin-bottom:2px}
+.fc-stat .fsv{font-size:.8rem;font-weight:700;color:#333;text-align:center}
+.fc-btns{display:flex;gap:8px;margin-top:10px}
+.fc-btns .btn{flex:1;font-size:.75rem;padding:6px 0}
+
+/* ── PORTFOLIO ROWS ── */
+.port-row{background:#fff;border-radius:8px;border:1px solid #eee;padding:14px 18px;margin-bottom:10px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.pr-name{flex:2;min-width:180px}
+.pr-name .prn{font-size:.83rem;font-weight:700;color:#1a3a4a}
+.pr-name .prc{font-size:.72rem;color:#aaa;margin-top:2px}
+.pr-col{flex:1;text-align:center;min-width:80px}
+.pr-col .pcl{font-size:.65rem;color:#aaa;text-transform:uppercase;margin-bottom:3px}
+.pr-col .pcv{font-size:.82rem;font-weight:700;color:#333}
+.pr-btns{display:flex;gap:6px}
+.pr-btns .btn{font-size:.72rem;padding:5px 10px}
+
+/* ── SIP ROWS ── */
+.sip-row{background:#fff;border-radius:8px;border:1px solid #eee;padding:14px 18px;margin-bottom:10px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.sip-status{display:inline-flex;padding:3px 10px;border-radius:8px;font-size:.7rem;font-weight:700}
+.ss-active{background:#e8f9f3;color:#0f6e56}.ss-paused{background:#fff3e0;color:#e65100}
+
+/* ── FILTERS ── */
+.filters{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.ff-sel,.ff-search{border:1.5px solid #ddd;border-radius:6px;padding:8px 12px;font-size:.82rem;color:#333;outline:none;background:#fff;font-family:inherit}
+.ff-sel:focus,.ff-search:focus{border-color:#3bbf93}
+.ff-search{flex:1;min-width:180px}
+
+/* ── MODAL ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:#fff;border-radius:10px;width:92%;max-width:520px;max-height:88vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.mhdr{padding:18px 22px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;align-items:center}
+.mhdr h3{font-size:.95rem;font-weight:700;color:#1a3a4a}
+.mclose{font-size:1.4rem;cursor:pointer;color:#aaa;line-height:1}
+.mbody{padding:22px}
+.fund-info-box{background:#f8fffe;border:1px solid rgba(59,191,147,.3);border-radius:6px;padding:14px;margin-bottom:18px}
+.fi-name{font-size:.9rem;font-weight:700;color:#1a3a4a}
+.fi-cat{font-size:.72rem;color:#3bbf93;font-weight:600;margin-top:2px}
+.fi-nav{font-size:1.2rem;font-weight:800;color:#1a3a4a;margin-top:6px}
+.buy-tabs{display:flex;gap:8px;margin-bottom:18px}
+.buy-tab{flex:1;padding:9px;text-align:center;border:1.5px solid #ddd;border-radius:6px;font-size:.85rem;font-weight:700;cursor:pointer;color:#888;background:#fff;transition:all .2s}
+.buy-tab.active{background:#1a3a4a;color:#fff;border-color:#1a3a4a}
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
+.fg label{font-size:.78rem;color:#555;font-weight:600}
+.fg input,.fg select{border:1.5px solid #ddd;border-radius:6px;padding:9px 12px;font-size:.9rem;outline:none;font-family:inherit;transition:border-color .2s}
+.fg input:focus,.fg select:focus{border-color:#3bbf93}
+.summary-box{background:#f8f9fa;border-radius:6px;padding:14px;margin-bottom:14px}
+.sb-row{display:flex;justify-content:space-between;padding:5px 0;font-size:.82rem;border-bottom:1px solid #f0f0f0}
+.sb-row:last-child{border:none;font-weight:700;font-size:.88rem;padding-top:8px}
+.sb-row .sbk{color:#777}.sb-row .sbv{font-weight:600;color:#1a3a4a}
+.btn-confirm{background:#3bbf93;color:#fff;border:none;padding:12px;border-radius:6px;font-size:.9rem;font-weight:700;cursor:pointer;width:100%;font-family:inherit;transition:background .2s}
+.btn-confirm:hover{background:#2ea87e}
+.success-panel{display:none;text-align:center;padding:20px 0}
+.sp-icon{font-size:3.5rem;margin-bottom:10px}
+.sp-title{font-size:1.1rem;font-weight:700;color:#1a3a4a;margin-bottom:6px}
+.sp-sub{font-size:.85rem;color:#777;line-height:1.7}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1a3a4a;color:#fff;padding:11px 22px;border-radius:6px;font-size:.82rem;font-weight:500;z-index:9999;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body data-page="dashboard">
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="tb-logo">
+    <svg viewBox="0 0 60 60" fill="none">
+      <polygon points="30,4 54,18 54,42 30,56 6,42 6,18" fill="none" stroke="#3bbf93" stroke-width="3"/>
+      <rect x="18" y="22" width="5" height="18" fill="#fff"/>
+      <rect x="26" y="16" width="5" height="24" fill="#3bbf93"/>
+      <rect x="34" y="26" width="5" height="14" fill="#fff"/>
+    </svg>
+    <div><div class="tl-name">Great Finspire</div><div class="tl-sub">Dashboard</div></div>
+  </div>
+  <div class="tb-nav">
+    <div class="tn active" onclick="showPage('overview',this)">Overview</div>
+    <div class="tn" onclick="showPage('portfolio',this)">Portfolio</div>
+    <div class="tn" onclick="showPage('explore',this)">Explore Funds</div>
+    <div class="tn" onclick="showPage('transactions',this)">Transactions</div>
+    <div class="tn" onclick="showPage('sip',this)">SIP Manager</div>
+  </div>
+  <div class="tb-user">
+    <div class="u-av" id="uAv">D</div>
+    <div class="u-name" id="uName">Investor</div>
+    <button class="btn-out" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<div class="dash">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sb-sec">Main</div>
+    <div class="sb-item active" onclick="showPage('overview',null)"><span class="sb-icon">📊</span>Overview</div>
+    <div class="sb-item" onclick="showPage('portfolio',null)"><span class="sb-icon">💼</span>My Portfolio</div>
+    <div class="sb-item" onclick="showPage('explore',null)"><span class="sb-icon">🔍</span>Explore Funds</div>
+    <div class="sb-item" onclick="showPage('transactions',null)"><span class="sb-icon">📋</span>Transactions<span class="sb-badge" id="txnBadge">6</span></div>
+    <div class="sb-item" onclick="showPage('sip',null)"><span class="sb-icon">🔄</span>SIP Manager</div>
+    <div class="sb-sec">Account</div>
+    <div class="sb-item" onclick="showProfile()"><span class="sb-icon">👤</span>My Profile</div>
+    <div class="sb-item" onclick="logout()"><span class="sb-icon">🚪</span>Logout</div>
+  </div>
+
+  <!-- MAIN AREA -->
+  <div class="main">
+
+    <!-- ══ OVERVIEW ══ -->
+    <div class="pg active" id="pg-overview">
+      <div class="sh" style="margin-bottom:18px">
+        <div>
+          <h3 id="greetMsg" style="font-size:1.1rem;font-weight:800;color:#1a3a4a">Good morning 👋</h3>
+          <p style="font-size:.8rem;color:#aaa;margin-top:3px">Here's your portfolio summary</p>
+        </div>
+        <button class="btn green" onclick="showPage('explore',null)">+ Invest Now</button>
+      </div>
+
+      <div class="stats">
+        <div class="sc g"><div class="sl">Portfolio Value</div><div class="sv" id="ov-val">₹—</div><div class="ss pos" id="ov-chg">—</div><span class="si">💰</span></div>
+        <div class="sc b"><div class="sl">Total Invested</div><div class="sv" id="ov-inv">₹—</div><div class="ss" style="color:#aaa">Across <span id="ov-funds">—</span> funds</div><span class="si">📥</span></div>
+        <div class="sc a"><div class="sl">Total Returns</div><div class="sv pos" id="ov-ret">₹—</div><div class="ss pos" id="ov-retpct">—</div><span class="si">📈</span></div>
+        <div class="sc r"><div class="sl">Active SIPs</div><div class="sv" id="ov-sips">—</div><div class="ss" style="color:#aaa" id="ov-sipamt">—</div><span class="si">🔄</span></div>
+      </div>
+
+      <div class="cgrid">
+        <div class="cc"><h4>Portfolio Growth — 12 Months</h4><div class="ch"><canvas id="lineChart"></canvas></div></div>
+        <div class="cc"><h4>Asset Allocation</h4><div class="ch"><canvas id="pieChart"></canvas></div></div>
+      </div>
+
+      <div class="tc">
+        <div class="sh"><h4>Top Holdings</h4><button class="btn dark" onclick="showPage('portfolio',null)">View All</button></div>
+        <div class="tw"><table>
+          <thead><tr><th>Fund Name</th><th>Category</th><th>Units</th><th>Avg NAV</th><th>Curr NAV</th><th>Invested</th><th>Curr Value</th><th>P&amp;L</th><th>Return</th><th>Action</th></tr></thead>
+          <tbody id="overviewTable"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ══ PORTFOLIO ══ -->
+    <div class="pg" id="pg-portfolio">
+      <div class="sh"><h3>My Portfolio</h3><button class="btn green" onclick="showPage('explore',null)">+ Add Fund</button></div>
+      <div class="stats" style="grid-template-columns:repeat(3,1fr)">
+        <div class="sc g"><div class="sl">Total Value</div><div class="sv" id="port-val">₹—</div><div class="ss pos" id="port-retpct">—</div></div>
+        <div class="sc b"><div class="sl">Total Invested</div><div class="sv" id="port-inv">₹—</div></div>
+        <div class="sc a"><div class="sl">Total P&amp;L</div><div class="sv pos" id="port-pl">₹—</div></div>
+      </div>
+      <div class="cgrid">
+        <div class="cc"><h4>Returns by Fund</h4><div class="ch"><canvas id="portBarChart"></canvas></div></div>
+        <div class="cc"><h4>Allocation by Fund</h4><div class="ch"><canvas id="portPieChart"></canvas></div></div>
+      </div>
+      <div id="portRows"></div>
+    </div>
+
+    <!-- ══ EXPLORE ══ -->
+    <div class="pg" id="pg-explore">
+      <div class="sh"><h3>Explore &amp; Invest in Mutual Funds</h3></div>
+      <div class="filters">
+        <select class="ff-sel" id="expCat" onchange="renderFunds()">
+          <option value="all">All Categories</option>
+          <option value="Large Cap">Large Cap</option>
+          <option value="Mid Cap">Mid Cap</option>
+          <option value="Small Cap">Small Cap</option>
+          <option value="Multi Cap">Multi Cap</option>
+          <option value="ELSS">ELSS</option>
+          <option value="Debt">Debt</option>
+        </select>
+        <select class="ff-sel" id="expSort" onchange="renderFunds()">
+          <option value="ret1y">1Y Returns ↓</option>
+          <option value="ret3y">3Y Returns ↓</option>
+          <option value="aum">AUM ↓</option>
+          <option value="nav">NAV ↓</option>
+        </select>
+        <input class="ff-search" id="expSearch" placeholder="🔍 Search fund..." oninput="renderFunds()">
+      </div>
+      <div class="fund-grid" id="fundGrid"></div>
+    </div>
+
+    <!-- ══ TRANSACTIONS ══ -->
+    <div class="pg" id="pg-transactions">
+      <div class="sh"><h3>Transaction History</h3></div>
+      <div class="tc">
+        <div class="tw"><table>
+          <thead><tr><th>Date</th><th>Fund Name</th><th>Type</th><th>Amount</th><th>NAV</th><th>Units</th><th>Status</th></tr></thead>
+          <tbody id="txnBody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <!-- ══ SIP MANAGER ══ -->
+    <div class="pg" id="pg-sip">
+      <div class="sh"><h3>SIP Manager</h3><button class="btn green" onclick="showPage('explore',null)">+ New SIP</button></div>
+      <div class="tc">
+        <div class="tw"><table>
+          <thead><tr><th>Fund</th><th>Monthly</th><th>Start Date</th><th>Next Date</th><th>Instalments</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="sipBody"></tbody>
+        </table></div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /dash -->
+
+<!-- BUY MODAL -->
+<div class="overlay" id="buyModal">
+  <div class="modal">
+    <div class="mhdr"><h3 id="buyTitle">Invest in Fund</h3><span class="mclose" onclick="closeBuy()">×</span></div>
+    <div class="mbody">
+      <div class="fund-info-box" id="buyFundInfo"></div>
+      <div id="buyForm">
+        <div class="buy-tabs">
+          <div class="buy-tab active" onclick="setBuyMode('lumpsum',this)">Lumpsum</div>
+          <div class="buy-tab" onclick="setBuyMode('sip',this)">SIP</div>
+        </div>
+        <div class="fg"><label id="buyAmtLabel">Investment Amount (₹)</label>
+          <input type="number" id="buyAmt" placeholder="Enter amount" oninput="updateSummary()"></div>
+        <div class="summary-box" id="buySummary"></div>
+        <button class="btn-confirm" id="buyConfirmBtn" onclick="confirmBuy()">Confirm Purchase</button>
+      </div>
+      <div class="success-panel" id="buySuccess">
+        <div class="sp-icon">✅</div>
+        <div class="sp-title">Order Placed Successfully!</div>
+        <div class="sp-sub" id="buySuccessMsg"></div>
+        <button class="btn dark" style="margin-top:16px;padding:10px 24px;border-radius:6px;font-size:.85rem" onclick="closeBuy()">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="shared.js"></script>
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const FUNDS=[
+  {id:1, name:'ICICI Pru Bluechip Fund',      cat:'Large Cap', nav:98.42, ret1y:18.3, ret3y:16.8, ret5y:18.5, aum:42810, risk:'Moderate High', minSIP:500, minLump:1000},
+  {id:2, name:'Mirae Asset Large Cap Fund',   cat:'Large Cap', nav:112.35,ret1y:19.2, ret3y:17.1, ret5y:19.2, aum:35480, risk:'Moderate High', minSIP:1000,minLump:5000},
+  {id:3, name:'Axis Midcap Fund',             cat:'Mid Cap',   nav:87.64, ret1y:24.1, ret3y:20.8, ret5y:22.1, aum:22140, risk:'High',          minSIP:500, minLump:5000},
+  {id:4, name:'Kotak Emerging Equity Fund',   cat:'Mid Cap',   nav:143.28,ret1y:22.6, ret3y:21.9, ret5y:21.9, aum:18760, risk:'High',          minSIP:500, minLump:5000},
+  {id:5, name:'Quant Small Cap Fund',         cat:'Small Cap', nav:248.14,ret1y:31.2, ret3y:28.4, ret5y:26.8, aum:8420,  risk:'Very High',     minSIP:1000,minLump:5000},
+  {id:6, name:'Nippon India Small Cap Fund',  cat:'Small Cap', nav:192.36,ret1y:28.7, ret3y:26.1, ret5y:24.6, aum:46280, risk:'Very High',     minSIP:500, minLump:5000},
+  {id:7, name:'Parag Parikh Flexi Cap Fund',  cat:'Multi Cap', nav:84.26, ret1y:21.4, ret3y:19.6, ret5y:22.3, aum:68420, risk:'High',          minSIP:1000,minLump:1000},
+  {id:8, name:'Mirae Asset Emerging Bluechip',cat:'Multi Cap', nav:128.74,ret1y:26.4, ret3y:22.6, ret5y:23.8, aum:32640, risk:'High',          minSIP:1000,minLump:5000},
+  {id:9, name:'Axis ELSS Tax Saver Fund',     cat:'ELSS',      nav:94.28, ret1y:20.6, ret3y:18.4, ret5y:19.8, aum:28640, risk:'High',          minSIP:500, minLump:500},
+  {id:10,name:'Mirae Asset Tax Saver Fund',   cat:'ELSS',      nav:48.14, ret1y:21.8, ret3y:19.2, ret5y:20.4, aum:22480, risk:'High',          minSIP:500, minLump:500},
+  {id:11,name:'ICICI Pru Short Term Fund',    cat:'Debt',      nav:58.46, ret1y:7.4,  ret3y:6.8,  ret5y:7.2,  aum:18640, risk:'Low-Moderate',  minSIP:1000,minLump:5000},
+  {id:12,name:'SBI Bluechip Fund',            cat:'Large Cap', nav:74.18, ret1y:15.6, ret3y:14.2, ret5y:15.9, aum:38220, risk:'Moderate High', minSIP:500, minLump:5000},
+];
+
+let holdings=[
+  {id:1, units:152.34, avgNav:65.24, invested:50000},
+  {id:3, units:228.16, avgNav:65.74, invested:50000},
+  {id:5, units:80.20,  avgNav:186.40,invested:50000},
+  {id:7, units:593.12, avgNav:67.44, invested:40000},
+  {id:9, units:423.80, avgNav:70.80, invested:30000},
+  {id:11,units:306.84, avgNav:58.00, invested:60000},
+];
+
+let transactions=[
+  {date:'08 Apr 2026',name:'Axis Midcap Fund',        type:'BUY', amt:10000,nav:85.22, units:117.34,status:'Complete'},
+  {date:'01 Apr 2026',name:'ICICI Pru Bluechip Fund', type:'SIP', amt:5000, nav:95.40, units:52.41, status:'Complete'},
+  {date:'25 Mar 2026',name:'Parag Parikh Flexi Cap',  type:'BUY', amt:20000,nav:80.14, units:249.65,status:'Complete'},
+  {date:'15 Mar 2026',name:'Quant Small Cap Fund',    type:'SIP', amt:2000, nav:236.80,units:8.44,  status:'Complete'},
+  {date:'01 Mar 2026',name:'ICICI Pru Bluechip Fund', type:'SIP', amt:5000, nav:92.80, units:53.88, status:'Complete'},
+  {date:'20 Feb 2026',name:'Kotak Emerging Equity',   type:'SELL',amt:15000,nav:138.20,units:108.54,status:'Complete'},
+];
+
+let sipList=[
+  {id:1, name:'ICICI Pru Bluechip Fund',  amt:5000, start:'01 Jan 2025',next:'01 May 2026',count:16,status:'Active'},
+  {id:3, name:'Axis Midcap Fund',         amt:2000, start:'01 Mar 2025',next:'01 May 2026',count:14,status:'Active'},
+  {id:5, name:'Quant Small Cap Fund',     amt:2000, start:'15 Jan 2025',next:'15 May 2026',count:16,status:'Active'},
+  {id:7, name:'Parag Parikh Flexi Cap',   amt:3000, start:'01 Jun 2025',next:'01 May 2026',count:10,status:'Paused'},
+];
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function fm(n){ n=Math.round(n); if(n>=1e7)return'₹'+(n/1e7).toFixed(2)+' Cr'; if(n>=1e5)return'₹'+(n/1e5).toFixed(2)+' L'; return'₹'+n.toLocaleString('en-IN'); }
+function fr(n){ return Math.round(n).toLocaleString('en-IN'); }
+function hv(h){ const f=FUNDS.find(x=>x.id===h.id); return f?+(h.units*f.nav).toFixed(2):0; }
+function hp(h){ return +(((hv(h)-h.invested)/h.invested)*100).toFixed(1); }
+const catBadge={
+  'Large Cap':'bdg-lc','Mid Cap':'bdg-mc','Small Cap':'bdg-sc',
+  'Multi Cap':'bdg-mx','ELSS':'bdg-el','Debt':'bdg-db'
+};
+
+// ── CHARTS REGISTRY ───────────────────────────────────────────────────────────
+const CR={};
+function mkChart(id,cfg){ if(CR[id]){CR[id].destroy();} try{CR[id]=new Chart(document.getElementById(id).getContext('2d'),cfg);}catch(e){console.warn(id,e);} }
+
+// ── PAGE NAVIGATION ───────────────────────────────────────────────────────────
+let currentPage='overview';
+function showPage(id, el){
+  currentPage=id;
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tn').forEach(n=>n.classList.remove('active'));
+  document.getElementById('pg-'+id).classList.add('active');
+  // Highlight sidebar
+  const sbItems=document.querySelectorAll('.sb-item');
+  const pageOrder=['overview','portfolio','explore','transactions','sip',null,null];
+  const idx=pageOrder.indexOf(id);
+  if(idx>=0) sbItems[idx+2]?.classList.add('active'); // +2 for section header
+  if(el) el.classList.add('active');
+  // Render
+  if(id==='overview')     renderOverview();
+  if(id==='portfolio')    renderPortfolio();
+  if(id==='explore')      renderFunds();
+  if(id==='transactions') renderTxns();
+  if(id==='sip')          renderSIP();
+}
+
+// ── OVERVIEW ──────────────────────────────────────────────────────────────────
+function renderOverview(){
+  const totalInv=holdings.reduce((s,h)=>s+h.invested,0);
+  const totalVal=holdings.reduce((s,h)=>s+hv(h),0);
+  const totalPL=totalVal-totalInv;
+  const retPct=((totalPL/totalInv)*100).toFixed(1);
+  const activeSIPs=sipList.filter(s=>s.status==='Active').length;
+  const sipAmt=sipList.filter(s=>s.status==='Active').reduce((s,x)=>s+x.amt,0);
+
+  document.getElementById('ov-val').textContent=fm(totalVal);
+  document.getElementById('ov-inv').textContent=fm(totalInv);
+  document.getElementById('ov-funds').textContent=holdings.length;
+  document.getElementById('ov-ret').textContent=(totalPL>=0?'+':'')+fm(totalPL);
+  document.getElementById('ov-retpct').textContent=(totalPL>=0?'▲ +':'▼ ')+retPct+'% absolute';
+  document.getElementById('ov-chg').textContent='▲ +18.98% this year';
+  document.getElementById('ov-sips').textContent=activeSIPs;
+  document.getElementById('ov-sipamt').textContent='₹'+fr(sipAmt)+'/month';
+
+  // Line chart – mock 12-month growth
+  const months=['May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr'];
+  const base=totalInv;
+  const vals=months.map((_,i)=>Math.round(base*(1+0.015*i+Math.random()*0.01)));
+  vals[vals.length-1]=Math.round(totalVal);
+  mkChart('lineChart',{type:'line',data:{labels:months,datasets:[
+    {label:'Portfolio Value',data:vals,borderColor:'#3bbf93',backgroundColor:'rgba(59,191,147,0.1)',fill:true,tension:.4,pointRadius:0,borderWidth:2.5},
+    {label:'Invested',data:months.map(()=>Math.round(base)),borderColor:'#1a3a4a',borderDash:[4,4],fill:false,tension:0,pointRadius:0,borderWidth:1.5}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{usePointStyle:true,padding:12,font:{size:10}}}},scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{callback:v=>v>=1e5?(v/1e5).toFixed(0)+'L':v}}}}});
+
+  // Pie chart
+  const cats=[...new Set(holdings.map(h=>FUNDS.find(f=>f.id===h.id)?.cat))];
+  const catVals=cats.map(c=>holdings.filter(h=>FUNDS.find(f=>f.id===h.id)?.cat===c).reduce((s,h)=>s+hv(h),0));
+  mkChart('pieChart',{type:'doughnut',data:{labels:cats,datasets:[{data:catVals,backgroundColor:['#1a3a4a','#3bbf93','#185fa5','#f4a00a','#e74c3c','#9c27b0'],borderWidth:0,hoverOffset:8}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'bottom',labels:{font:{size:10},padding:10,usePointStyle:true}},tooltip:{callbacks:{label:c=>' '+fm(c.raw)}}}}});
+
+  // Holdings table
+  document.getElementById('overviewTable').innerHTML=holdings.map(h=>{
+    const f=FUNDS.find(x=>x.id===h.id);
+    const val=hv(h), pl=val-h.invested, pct=hp(h);
+    return `<tr onclick="openBuy(${f.id})">
+      <td style="font-weight:600;color:#1a3a4a">${f.name}</td>
+      <td><span class="badge ${catBadge[f.cat]}">${f.cat}</span></td>
+      <td>${h.units.toFixed(2)}</td>
+      <td>₹${h.avgNav.toFixed(2)}</td>
+      <td>₹${f.nav.toFixed(2)}</td>
+      <td>₹${fr(h.invested)}</td>
+      <td>₹${fr(val)}</td>
+      <td class="${pl>=0?'pos':'neg'}">${pl>=0?'+':''}₹${fr(pl)}</td>
+      <td class="${pct>=0?'pos':'neg'}">${pct>=0?'+':''}${pct}%</td>
+      <td><button class="btn dark" style="font-size:.7rem;padding:4px 10px" onclick="event.stopPropagation();openBuy(${f.id})">Buy More</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ── PORTFOLIO ─────────────────────────────────────────────────────────────────
+function renderPortfolio(){
+  const totalInv=holdings.reduce((s,h)=>s+h.invested,0);
+  const totalVal=holdings.reduce((s,h)=>s+hv(h),0);
+  const totalPL=totalVal-totalInv;
+  document.getElementById('port-val').textContent=fm(totalVal);
+  document.getElementById('port-inv').textContent=fm(totalInv);
+  document.getElementById('port-pl').textContent=(totalPL>=0?'+':'')+fm(totalPL);
+  document.getElementById('port-retpct').textContent='▲ +'+((totalPL/totalInv)*100).toFixed(1)+'% absolute';
+
+  const names=holdings.map(h=>FUNDS.find(f=>f.id===h.id)?.name.split(' ').slice(0,3).join(' ')||'');
+  const retPcts=holdings.map(h=>hp(h));
+  const invAmts=holdings.map(h=>h.invested);
+  const curVals=holdings.map(h=>hv(h));
+
+  mkChart('portBarChart',{type:'bar',data:{labels:names,datasets:[
+    {label:'Return %',data:retPcts,backgroundColor:retPcts.map(r=>r>=0?'#3bbf93':'#e74c3c'),borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.raw+'%'}}},
+      scales:{x:{grid:{display:false},ticks:{font:{size:9}}},y:{grid:{color:'rgba(0,0,0,0.05)'},ticks:{callback:v=>v+'%'}}}}});
+
+  mkChart('portPieChart',{type:'doughnut',data:{labels:names,datasets:[{data:curVals,backgroundColor:['#1a3a4a','#3bbf93','#185fa5','#f4a00a','#e74c3c','#9c27b0'],borderWidth:0,hoverOffset:8}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{position:'bottom',labels:{font:{size:9},padding:8,usePointStyle:true}},tooltip:{callbacks:{label:c=>' '+fm(c.raw)}}}}});
+
+  document.getElementById('portRows').innerHTML=holdings.map(h=>{
+    const f=FUNDS.find(x=>x.id===h.id);
+    const val=hv(h), pl=val-h.invested, pct=hp(h);
+    return `<div class="port-row">
+      <div class="pr-name"><div class="prn">${f.name}</div><div class="prc"><span class="badge ${catBadge[f.cat]}">${f.cat}</span> · ${h.units.toFixed(2)} units</div></div>
+      <div class="pr-col"><div class="pcl">Invested</div><div class="pcv">₹${fr(h.invested)}</div></div>
+      <div class="pr-col"><div class="pcl">Current Value</div><div class="pcv">₹${fr(val)}</div></div>
+      <div class="pr-col"><div class="pcl">P&amp;L</div><div class="pcv ${pl>=0?'pos':'neg'}">${pl>=0?'+':''}₹${fr(pl)}</div></div>
+      <div class="pr-col"><div class="pcl">Return</div><div class="pcv ${pct>=0?'pos':'neg'}">${pct>=0?'+':''}${pct}%</div></div>
+      <div class="pr-col"><div class="pcl">NAV</div><div class="pcv">₹${f.nav}</div></div>
+      <div class="pr-btns">
+        <button class="btn green" onclick="openBuy(${f.id})">Buy More</button>
+        <button class="btn red" onclick="sellHolding(${f.id})">Sell</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── EXPLORE ───────────────────────────────────────────────────────────────────
+function renderFunds(){
+  const cat=document.getElementById('expCat').value;
+  const srt=document.getElementById('expSort').value;
+  const q=document.getElementById('expSearch').value.toLowerCase();
+  let list=[...FUNDS];
+  if(cat!=='all') list=list.filter(f=>f.cat===cat);
+  if(q) list=list.filter(f=>f.name.toLowerCase().includes(q));
+  list.sort((a,b)=>b[srt]-a[srt]);
+  document.getElementById('fundGrid').innerHTML=list.map(f=>{
+    const chg=(f.nav-f.nav*.988).toFixed(2), chgPct=(1.2+Math.random()*.8).toFixed(2);
+    return `<div class="fund-card">
+      <div class="fc-head">
+        <div><div class="fc-name">${f.name}</div><span class="badge ${catBadge[f.cat]}" style="margin-top:5px;display:inline-flex">${f.cat}</span></div>
+        <div><div class="fc-nav">₹${f.nav}</div><div class="fc-chg pos">▲ +${chgPct}%</div></div>
+      </div>
+      <div class="fc-stats">
+        <div class="fc-stat"><div class="fss" style="text-align:center">1Y Return</div><div class="fsv pos">+${f.ret1y}%</div></div>
+        <div class="fc-stat"><div class="fss" style="text-align:center">3Y Return</div><div class="fsv pos">+${f.ret3y}%</div></div>
+        <div class="fc-stat"><div class="fss" style="text-align:center">AUM</div><div class="fsv">₹${(f.aum/100).toFixed(0)}K Cr</div></div>
+      </div>
+      <div style="font-size:.72rem;color:#aaa;margin-top:6px">Risk: ${f.risk} · Min SIP: ₹${f.minSIP.toLocaleString()}</div>
+      <div class="fc-btns">
+        <button class="btn green" onclick="openBuy(${f.id})">+ Invest</button>
+        <button class="btn outline" onclick="openBuy(${f.id})">📊 Details</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── TRANSACTIONS ──────────────────────────────────────────────────────────────
+function renderTxns(){
+  document.getElementById('txnBody').innerHTML=transactions.map(t=>`
+    <tr>
+      <td>${t.date}</td>
+      <td style="font-weight:500">${t.name}</td>
+      <td><span class="badge ${t.type==='BUY'?'bdg-buy':t.type==='SIP'?'bdg-sip':'bdg-sell'}">${t.type}</span></td>
+      <td ${t.type==='SELL'?'class="neg"':'class="pos"'}>${t.type==='SELL'?'-':'+'}₹${fr(t.amt)}</td>
+      <td>₹${t.nav}</td>
+      <td>${t.units}</td>
+      <td><span style="background:#e8f9f3;color:#0f6e56;padding:2px 8px;border-radius:6px;font-size:.72rem;font-weight:700">${t.status}</span></td>
+    </tr>`).join('');
+}
+
+// ── SIP MANAGER ───────────────────────────────────────────────────────────────
+function renderSIP(){
+  document.getElementById('sipBody').innerHTML=sipList.map(s=>`
+    <tr>
+      <td style="font-weight:600">${s.name}</td>
+      <td>₹${fr(s.amt)}/mo</td>
+      <td>${s.start}</td>
+      <td>${s.next}</td>
+      <td>${s.count} done</td>
+      <td><span class="sip-status ${s.status==='Active'?'ss-active':'ss-paused'}">${s.status}</span></td>
+      <td>
+        ${s.status==='Active'
+          ?`<button class="btn outline" style="font-size:.72rem;padding:4px 10px" onclick="pauseSIP(${s.id})">Pause</button>`
+          :`<button class="btn green" style="font-size:.72rem;padding:4px 10px" onclick="resumeSIP(${s.id})">Resume</button>`}
+        <button class="btn red" style="font-size:.72rem;padding:4px 10px;margin-left:4px" onclick="cancelSIP(${s.id})">Cancel</button>
+      </td>
+    </tr>`).join('');
+}
+
+function pauseSIP(id){ const s=sipList.find(x=>x.id===id); if(s){s.status='Paused';renderSIP();showToast('SIP paused: '+s.name);} }
+function resumeSIP(id){ const s=sipList.find(x=>x.id===id); if(s){s.status='Active';renderSIP();showToast('SIP resumed: '+s.name);} }
+function cancelSIP(id){
+  if(!confirm('Are you sure you want to cancel this SIP?')) return;
+  sipList=sipList.filter(x=>x.id!==id); renderSIP(); showToast('SIP cancelled');
+}
+
+// ── BUY MODAL ─────────────────────────────────────────────────────────────────
+let buyFundId=null, buyMode='lumpsum';
+function openBuy(fid){
+  buyFundId=fid; buyMode='lumpsum';
+  const f=FUNDS.find(x=>x.id===fid);
+  document.getElementById('buyTitle').textContent='Invest in Fund';
+  document.getElementById('buyFundInfo').innerHTML=`
+    <div class="fi-name">${f.name}</div>
+    <div class="fi-cat">${f.cat} · Risk: ${f.risk}</div>
+    <div class="fi-nav">₹${f.nav} <span style="font-size:.75rem;font-weight:400;color:#aaa">Current NAV</span></div>`;
+  document.getElementById('buyAmt').value='';
+  document.getElementById('buyAmt').placeholder='Min ₹'+f.minLump;
+  document.querySelector('.buy-tab').click();
+  document.getElementById('buyForm').style.display='block';
+  document.getElementById('buySuccess').style.display='none';
+  document.getElementById('buySummary').innerHTML='';
+  document.getElementById('buyModal').classList.add('open');
+}
+function closeBuy(){ document.getElementById('buyModal').classList.remove('open'); }
+
+function setBuyMode(mode,el){
+  buyMode=mode;
+  document.querySelectorAll('.buy-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  const f=FUNDS.find(x=>x.id===buyFundId);
+  const lbl=document.getElementById('buyAmtLabel');
+  const inp=document.getElementById('buyAmt');
+  if(mode==='sip'){lbl.textContent='Monthly SIP Amount (₹)';inp.placeholder='Min ₹'+f.minSIP;}
+  else{lbl.textContent='Investment Amount (₹)';inp.placeholder='Min ₹'+f.minLump;}
+  inp.value='';
+  document.getElementById('buySummary').innerHTML='';
+}
+
+function updateSummary(){
+  const amt=+document.getElementById('buyAmt').value||0;
+  const f=FUNDS.find(x=>x.id===buyFundId);
+  if(!amt||!f){document.getElementById('buySummary').innerHTML='';return;}
+  const units=(amt/f.nav).toFixed(4);
+  const min=buyMode==='sip'?f.minSIP:f.minLump;
+  const warn=amt<min?`<div style="color:#e74c3c;font-size:.75rem;margin-top:6px">⚠ Minimum ${buyMode==='sip'?'SIP':'lumpsum'} is ₹${min.toLocaleString()}</div>`:'';
+  document.getElementById('buySummary').innerHTML=`
+    <div class="sb-row"><span class="sbk">Amount</span><span class="sbv">₹${fr(amt)}</span></div>
+    <div class="sb-row"><span class="sbk">NAV</span><span class="sbv">₹${f.nav}</span></div>
+    <div class="sb-row"><span class="sbk">Units ${buyMode==='sip'?'(this instalment)':''}</span><span class="sbv">${units}</span></div>
+    ${buyMode==='sip'?`<div class="sb-row"><span class="sbk">Type</span><span class="sbv" style="color:#185fa5">SIP – Monthly</span></div>`:''}
+    <div class="sb-row"><span class="sbk">Total</span><span class="sbv" style="color:#3bbf93">₹${fr(amt)}</span></div>
+    ${warn}`;
+}
+
+function confirmBuy(){
+  const amt=+document.getElementById('buyAmt').value||0;
+  const f=FUNDS.find(x=>x.id===buyFundId);
+  const min=buyMode==='sip'?f.minSIP:f.minLump;
+  if(amt<min){showToast('Minimum amount is ₹'+min.toLocaleString());return;}
+  const units=+(amt/f.nav).toFixed(4);
+  const today=new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}).replace(/ /g,' ');
+  // Update holdings
+  const ex=holdings.find(h=>h.id===buyFundId);
+  if(ex){ const tot=ex.invested+amt; ex.avgNav=+((tot)/(ex.units+units)*1).toFixed(2); ex.units=+(ex.units+units).toFixed(4); ex.invested=tot; }
+  else holdings.push({id:buyFundId,units,avgNav:f.nav,invested:amt});
+  // Add transaction
+  transactions.unshift({date:today,name:f.name,type:buyMode==='sip'?'SIP':'BUY',amt,nav:f.nav,units,status:'Complete'});
+  // If SIP mode, add to SIP list
+  if(buyMode==='sip'){
+    sipList.unshift({id:buyFundId,name:f.name,amt,start:today,next:today,count:1,status:'Active'});
+  }
+  // Show success
+  document.getElementById('buyForm').style.display='none';
+  document.getElementById('buySuccessMsg').innerHTML=`<b>₹${fr(amt)}</b> invested in <b>${f.name}</b><br>${units} units @ ₹${f.nav} NAV`;
+  document.getElementById('buySuccess').style.display='block';
+  showToast('Order placed successfully!');
+}
+
+function sellHolding(fid){
+  const f=FUNDS.find(x=>x.id===fid);
+  const h=holdings.find(x=>x.id===fid);
+  if(!h){showToast('No holdings found');return;}
+  const val=hv(h), pl=+(val-h.invested).toFixed(2);
+  if(!confirm(`Sell all units of ${f.name}?\nValue: ₹${fr(val)} | P&L: ${pl>=0?'+':''}₹${fr(pl)}`)) return;
+  transactions.unshift({date:new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}),name:f.name,type:'SELL',amt:Math.round(val),nav:f.nav,units:h.units,status:'Complete'});
+  holdings=holdings.filter(x=>x.id!==fid);
+  renderPortfolio();
+  showToast('Sold: '+f.name);
+}
+
+function showProfile(){
+  const user=JSON.parse(sessionStorage.getItem('pmUser')||'{"name":"Demo Investor","email":"investor@greatfinspire.in"}');
+  alert(`Profile\n\nName: ${user.name}\nEmail: ${user.email}\nARN: ARN-XXXXXX\nAccount: Active`);
+}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3000); }
+
+// ── AUTH ──────────────────────────────────────────────────────────────────────
+function logout(){ sessionStorage.removeItem('pmUser'); window.location.href='login.html'; }
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+window.addEventListener('load',()=>{
+  const user=JSON.parse(sessionStorage.getItem('pmUser')||'{"name":"Demo Investor","email":"investor@greatfinspire.in"}');
+  document.getElementById('uAv').textContent=(user.name||'D')[0].toUpperCase();
+  document.getElementById('uName').textContent=user.name||'Investor';
+  const hr=new Date().getHours();
+  const g=hr<12?'Good morning':hr<17?'Good afternoon':'Good evening';
+  document.getElementById('greetMsg').textContent=g+', '+(user.name.split(' ')[0]||'Investor')+' 👋';
+  // Highlight sidebar items correctly
+  const sbItems=document.querySelectorAll('.sb-item');
+  sbItems[2].classList.add('active'); // overview is index 2 (after 2 sb-sec headers)
+  renderOverview();
+});
+</script>
+</body>
+</html>

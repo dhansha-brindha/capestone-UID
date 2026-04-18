@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - Great Finspire</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  body{min-height:100vh;display:flex;flex-direction:column;background:#f5f5f5;}
+  nav{position:relative;}
+  .login-body{flex:1;display:flex;align-items:center;justify-content:center;padding:40px 20px;background:linear-gradient(135deg,#e8f9f3 0%,#f0faf6 50%,#e6f1fb 100%);}
+  .login-wrap{display:grid;grid-template-columns:1fr 1fr;max-width:940px;width:100%;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 8px 40px rgba(0,0,0,0.12);}
+  .login-left{background:linear-gradient(160deg,#1a3a4a 0%,#0f2535 60%,#0a1e2c 100%);padding:52px 44px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;}
+  .login-left::before{content:'';position:absolute;width:300px;height:300px;border-radius:50%;background:rgba(59,191,147,0.08);top:-80px;right:-80px;}
+  .ll-logo{display:flex;align-items:center;gap:12px;margin-bottom:36px;}
+  .ll-logo svg{width:48px;height:48px;}
+  .ll-logo .brand{font-size:1.3rem;font-weight:800;color:#fff;}
+  .ll-logo .tag{font-size:0.68rem;color:#3bbf93;letter-spacing:1.5px;text-transform:uppercase;}
+  .ll-title{font-size:1.7rem;font-weight:800;color:#fff;line-height:1.35;margin-bottom:14px;}
+  .ll-sub{font-size:0.88rem;color:#9fbac6;line-height:1.75;margin-bottom:36px;}
+  .ll-features{display:flex;flex-direction:column;gap:18px;}
+  .ll-feat{display:flex;align-items:center;gap:14px;font-size:0.87rem;color:#9fbac6;}
+  .ll-feat .feat-icon{width:36px;height:36px;background:rgba(59,191,147,0.15);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+  .ll-feat strong{color:#fff;}
+  .demo-hint{margin-top:36px;padding:14px 18px;background:rgba(59,191,147,0.12);border-radius:8px;border:1px solid rgba(59,191,147,0.25);font-size:0.82rem;color:#9fbac6;}
+  .demo-hint strong{color:#3bbf93;display:block;margin-bottom:4px;}
+  .login-right{padding:52px 44px;display:flex;flex-direction:column;justify-content:center;}
+  .lr-tabs{display:flex;margin-bottom:32px;border-radius:6px;overflow:hidden;border:1.5px solid #e0e0e0;}
+  .lr-tab{flex:1;padding:12px;text-align:center;font-size:0.92rem;font-weight:600;cursor:pointer;background:#f5f5f5;color:#888;transition:all 0.2s;}
+  .lr-tab.active{background:#1a3a4a;color:#fff;}
+  .lr-title{font-size:1.45rem;font-weight:800;color:#1a3a4a;margin-bottom:6px;}
+  .lr-sub{font-size:0.85rem;color:#888;margin-bottom:24px;}
+  .form-group{display:flex;flex-direction:column;gap:5px;margin-bottom:16px;}
+  .form-group label{font-size:0.84rem;color:#555;font-weight:600;}
+  .input-wrap{position:relative;}
+  .input-wrap input{width:100%;border:1.5px solid #ddd;border-radius:6px;padding:11px 42px 11px 14px;font-size:0.9rem;color:#333;outline:none;font-family:inherit;transition:border-color 0.2s;}
+  .input-wrap input.has-icon{padding-left:40px;}
+  .input-wrap input:focus{border-color:#3bbf93;box-shadow:0 0 0 3px rgba(59,191,147,0.1);}
+  .input-wrap .eye{position:absolute;right:13px;top:50%;transform:translateY(-50%);cursor:pointer;font-size:16px;color:#aaa;user-select:none;}
+  .input-wrap .fi{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;color:#aaa;}
+  .field-err{font-size:0.75rem;color:#e74c3c;display:none;}
+  .field-err.show{display:block;}
+  .login-err{background:#fdecea;border:1px solid #f09595;border-radius:6px;padding:10px 14px;font-size:0.85rem;color:#a32d2d;display:none;margin-bottom:14px;font-weight:500;}
+  .login-err.show{display:block;}
+  .forgot-link{font-size:0.78rem;color:#3bbf93;text-align:right;display:block;margin-top:-10px;margin-bottom:16px;font-weight:600;cursor:pointer;}
+  .btn-submit{background:#3bbf93;color:#fff;border:none;padding:13px;border-radius:6px;font-size:0.95rem;font-weight:700;cursor:pointer;width:100%;margin-top:4px;transition:background 0.2s;font-family:inherit;}
+  .btn-submit:hover{background:#2ea87e;}
+  .divider{display:flex;align-items:center;gap:12px;margin:18px 0;font-size:0.78rem;color:#bbb;}
+  .divider::before,.divider::after{content:'';flex:1;height:1px;background:#e0e0e0;}
+  .pw-bars{display:flex;gap:4px;margin-top:8px;margin-bottom:4px;}
+  .pw-bar{height:4px;flex:1;border-radius:2px;background:#e0e0e0;transition:background 0.3s;}
+  .pw-label{font-size:0.75rem;color:#888;}
+  .pw-rules{display:flex;flex-direction:column;gap:4px;margin-top:8px;}
+  .pw-rule{display:flex;align-items:center;gap:6px;font-size:0.75rem;color:#aaa;}
+  .pw-rule .dot{width:7px;height:7px;border-radius:50%;background:#ddd;flex-shrink:0;transition:background 0.2s;}
+  .pw-rule.ok{color:#3bbf93;}.pw-rule.ok .dot{background:#3bbf93;}
+  .pw-rule.fail{color:#e74c3c;}.pw-rule.fail .dot{background:#e74c3c;}
+  .register-link{font-size:0.82rem;color:#888;text-align:center;margin-top:16px;}
+  .register-link a{color:#3bbf93;font-weight:600;cursor:pointer;}
+  .form-2col{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+</style>
+</head>
+<body data-page="login">
+<div id="shared-nav"></div>
+
+<div class="login-body">
+  <div class="login-wrap">
+    <div class="login-left">
+      <div class="ll-logo">
+        <svg viewBox="0 0 60 60" fill="none">
+          <polygon points="30,4 54,18 54,42 30,56 6,42 6,18" fill="none" stroke="#3bbf93" stroke-width="3"/>
+          <rect x="18" y="22" width="5" height="18" fill="#fff"/>
+          <rect x="26" y="16" width="5" height="24" fill="#3bbf93"/>
+          <rect x="34" y="26" width="5" height="14" fill="#fff"/>
+        </svg>
+        <div><div class="brand">Great Finspire</div><div class="tag">Your Wealth, Our Expertise</div></div>
+      </div>
+      <div class="ll-title">Your Wealth,<br>Our Expertise</div>
+      <div class="ll-sub">Login to manage your investments, track portfolio performance, and achieve your financial goals with Great Finspire.</div>
+      <div class="ll-features">
+        <div class="ll-feat"><div class="feat-icon">📊</div><span><strong>Real-time Portfolio</strong> tracking and analytics</span></div>
+        <div class="ll-feat"><div class="feat-icon">💼</div><span><strong>Invest in 40+</strong> top mutual fund categories</span></div>
+        <div class="ll-feat"><div class="feat-icon">🔒</div><span><strong>Bank-grade security</strong> for your investments</span></div>
+        <div class="ll-feat"><div class="feat-icon">📱</div><span><strong>Mobile-first</strong> experience on any device</span></div>
+      </div>
+      <div class="demo-hint">
+        <strong>🧪 Demo Credentials</strong>
+        Username: <code style="color:#3bbf93">demo</code> &nbsp; Password: <code style="color:#3bbf93">Demo@1234</code>
+      </div>
+    </div>
+
+    <div class="login-right">
+      <div class="lr-tabs">
+        <div class="lr-tab active" onclick="switchTab('login')">Login</div>
+        <div class="lr-tab" onclick="switchTab('register')">Register</div>
+      </div>
+
+      <div id="loginForm">
+        <div class="lr-title">Welcome Back 👋</div>
+        <div class="lr-sub">Login to access your Great Finspire dashboard</div>
+        <div class="login-err" id="loginErr">Invalid username/email or password. Please try again.</div>
+        <div class="form-group">
+          <label>Username or Email Address</label>
+          <div class="input-wrap"><span class="fi">👤</span><input type="text" id="loginUser" class="has-icon" placeholder="Enter username or email" oninput="clearLoginErr()"></div>
+          <span class="field-err" id="loginUserErr">Please enter your username or email.</span>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrap"><span class="fi">🔒</span><input type="password" id="loginPass" class="has-icon" placeholder="Enter your password" oninput="clearLoginErr()"><span class="eye" onclick="togglePw('loginPass',this)">👁</span></div>
+          <span class="field-err" id="loginPassErr">Please enter your password.</span>
+        </div>
+        <span class="forgot-link" onclick="forgotPassword()">Forgot Password?</span>
+        <button class="btn-submit" onclick="doLogin()">Login to Dashboard →</button>
+        <div class="register-link">Don't have an account? <a onclick="switchTab('register')">Register here</a></div>
+      </div>
+
+      <div id="registerForm" style="display:none">
+        <div class="lr-title">Create Account</div>
+        <div class="lr-sub">Start investing with Great Finspire today</div>
+        <div class="form-2col">
+          <div class="form-group"><label>First Name</label><div class="input-wrap"><input type="text" id="regFname" placeholder="Arjun" oninput="validateReg()"></div><span class="field-err" id="regFnameErr">Required.</span></div>
+          <div class="form-group"><label>Last Name</label><div class="input-wrap"><input type="text" id="regLname" placeholder="Kumar" oninput="validateReg()"></div><span class="field-err" id="regLnameErr">Required.</span></div>
+        </div>
+        <div class="form-group"><label>Username</label><div class="input-wrap"><input type="text" id="regUser" placeholder="Choose a unique username" oninput="validateReg()"></div><span class="field-err" id="regUserErr">Min 4 characters, letters & numbers only.</span></div>
+        <div class="form-group"><label>Email Address</label><div class="input-wrap"><input type="email" id="regEmail" placeholder="you@example.com" oninput="validateReg()"></div><span class="field-err" id="regEmailErr">Enter a valid email address.</span></div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="input-wrap"><input type="password" id="regPass" placeholder="Create a strong password" oninput="checkPassStrength()"><span class="eye" onclick="togglePw('regPass',this)">👁</span></div>
+          <div class="pw-bars"><div class="pw-bar" id="pb1"></div><div class="pw-bar" id="pb2"></div><div class="pw-bar" id="pb3"></div><div class="pw-bar" id="pb4"></div></div>
+          <div class="pw-label" id="pwLabel">Enter a password</div>
+          <div class="pw-rules">
+            <div class="pw-rule" id="rule-len"><div class="dot"></div>At least 8 characters</div>
+            <div class="pw-rule" id="rule-upper"><div class="dot"></div>At least 1 uppercase letter</div>
+            <div class="pw-rule" id="rule-num"><div class="dot"></div>At least 1 number</div>
+            <div class="pw-rule" id="rule-special"><div class="dot"></div>At least 1 special character (!@#$)</div>
+          </div>
+        </div>
+        <div class="form-group"><label>Confirm Password</label><div class="input-wrap"><input type="password" id="regPass2" placeholder="Repeat your password" oninput="validateReg()"><span class="eye" onclick="togglePw('regPass2',this)">👁</span></div><span class="field-err" id="regPass2Err">Passwords do not match.</span></div>
+        <div class="form-group"><label style="display:flex;align-items:flex-start;gap:8px;cursor:pointer;font-weight:400"><input type="checkbox" id="regAgree" style="margin-top:2px;flex-shrink:0" onchange="validateReg()"><span style="font-size:0.78rem;color:#666">I agree to the <a href="#" style="color:#3bbf93">Terms of Service</a> and <a href="#" style="color:#3bbf93">Privacy Policy</a> of Great Finspire</span></label></div>
+        <button class="btn-submit" id="regBtn" onclick="doRegister()" disabled>Create Account</button>
+        <div class="register-link">Already have an account? <a onclick="switchTab('login')">Login here</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="shared-footer"></div>
+<script src="shared.js"></script>
+<script>
+function switchTab(tab){document.getElementById('loginForm').style.display=tab==='login'?'block':'none';document.getElementById('registerForm').style.display=tab==='register'?'block':'none';document.querySelectorAll('.lr-tab').forEach(function(t,i){t.classList.toggle('active',(i===0&&tab==='login')||(i===1&&tab==='register'));});}
+function togglePw(id,el){var inp=document.getElementById(id);inp.type=inp.type==='password'?'text':'password';el.textContent=inp.type==='password'?'👁':'🙈';}
+function clearLoginErr(){document.getElementById('loginErr').classList.remove('show');}
+function doLogin(){
+  var u=document.getElementById('loginUser').value.trim();
+  var p=document.getElementById('loginPass').value;
+  var ok=true;
+  document.getElementById('loginUserErr').classList.toggle('show',!u);if(!u)ok=false;
+  document.getElementById('loginPassErr').classList.toggle('show',!p);if(!p)ok=false;
+  if(!ok)return;
+  if((u==='demo'||u==='investor@greatfinspire.in')&&p==='Demo@1234'){
+    sessionStorage.setItem('gfUser',JSON.stringify({name:'Demo Investor',email:'investor@greatfinspire.in'}));
+    window.location.href='dashboard.html';
+  }else{document.getElementById('loginErr').classList.add('show');}
+}
+function checkPassStrength(){
+  var p=document.getElementById('regPass').value;
+  var rules=[{id:'rule-len',ok:p.length>=8},{id:'rule-upper',ok:/[A-Z]/.test(p)},{id:'rule-num',ok:/[0-9]/.test(p)},{id:'rule-special',ok:/[!@#$%^&*]/.test(p)}];
+  var score=rules.filter(function(r){return r.ok;}).length;
+  var colors=['#e74c3c','#f4a00a','#3bbf93','#17a97e'];
+  var labels=['Weak','Fair','Good','Strong'];
+  for(var i=0;i<4;i++){document.getElementById('pb'+(i+1)).style.background=i<score?colors[score-1]:'#e0e0e0';}
+  document.getElementById('pwLabel').textContent=score>0?labels[score-1]:'Enter a password';
+  rules.forEach(function(r){var el=document.getElementById(r.id);el.classList.toggle('ok',r.ok);el.classList.toggle('fail',!r.ok&&p.length>0);});
+  validateReg();
+}
+function validateReg(){
+  var fname=document.getElementById('regFname').value.trim();var lname=document.getElementById('regLname').value.trim();
+  var user=document.getElementById('regUser').value.trim();var email=document.getElementById('regEmail').value.trim();
+  var pass=document.getElementById('regPass').value;var pass2=document.getElementById('regPass2').value;
+  var agree=document.getElementById('regAgree').checked;
+  function sh(id,c){document.getElementById(id).classList.toggle('show',c);return c;}
+  var errs=[sh('regFnameErr',!fname),sh('regLnameErr',!lname),sh('regUserErr',user.length<4||!/^[a-zA-Z0-9_]+$/.test(user)),sh('regEmailErr',!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)),sh('regPass2Err',pass!==pass2||pass.length===0)];
+  document.getElementById('regBtn').disabled=errs.some(Boolean)||!agree;
+}
+function doRegister(){alert('Registration successful!\n\nYou can now login with:\nUsername: demo\nPassword: Demo@1234');switchTab('login');}
+function forgotPassword(){var email=prompt('Enter your registered email address:');if(email&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())){alert('Password reset link sent to '+email.trim());}else if(email!==null){alert('Please enter a valid email address.');}}
+</script>
+</body>
+</html>

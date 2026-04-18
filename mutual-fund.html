@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mutual Funds - Great Finspire</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  body{background:#fff;}
+  .mf-types{display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin:28px 0;}
+  .mf-type{background:#f8fffe;border:1px solid #c5ece0;border-radius:8px;padding:22px;}
+  .mf-type .mf-icon{font-size:2rem;margin-bottom:10px;}
+  .mf-type h4{font-size:0.95rem;font-weight:700;color:#1a3a4a;margin-bottom:8px;}
+  .mf-type p{font-size:0.87rem;color:#555;line-height:1.7;}
+  .why-invest{background:#1a3a4a;border-radius:10px;padding:36px 40px;margin:32px 0;}
+  .why-invest h3{font-size:1.2rem;font-weight:800;color:#fff;margin-bottom:20px;}
+  .why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .why-item{background:rgba(255,255,255,0.07);border-radius:6px;padding:16px;}
+  .why-item h5{font-size:0.88rem;font-weight:700;color:#3bbf93;margin-bottom:6px;}
+  .why-item p{font-size:0.82rem;color:#9fbac6;line-height:1.65;}
+  .faq-item{border:1px solid #e0e0e0;border-radius:8px;margin-bottom:10px;overflow:hidden;}
+  .faq-question{padding:15px 20px;font-size:0.9rem;font-weight:600;color:#1a3a4a;cursor:pointer;display:flex;justify-content:space-between;align-items:center;background:#fff;}
+  .faq-question:hover{background:#f8fffe;}
+  .faq-answer{font-size:0.86rem;color:#555;line-height:1.8;padding:0 20px;max-height:0;overflow:hidden;transition:max-height 0.3s ease,padding 0.3s;}
+  .faq-answer.open{max-height:300px;padding:4px 20px 16px;}
+  .faq-toggle{font-size:1.3rem;color:#3bbf93;}
+  .cta-strip{background:linear-gradient(135deg,#1a3a4a,#0f2535);padding:40px 60px;display:flex;align-items:center;justify-content:space-between;gap:30px;flex-wrap:wrap;}
+  .cta-strip h3{font-size:1.4rem;font-weight:800;color:#fff;}
+  .cta-strip p{font-size:0.88rem;color:#9fbac6;margin-top:6px;}
+  .btn-cta{background:#3bbf93;color:#fff;padding:13px 30px;border-radius:6px;font-size:0.95rem;font-weight:700;white-space:nowrap;text-decoration:none;transition:background 0.2s;}
+  .btn-cta:hover{background:#2ea87e;}
+</style>
+</head>
+<body data-page="mutual-fund">
+<div id="shared-nav"></div>
+<div class="page-header">
+  <h1>Mutual Funds</h1>
+  <div class="breadcrumb"><a href="index.html">Home</a><span class="sep">&#9679;</span><span>Services</span><span class="sep">&#9679;</span><span>Mutual Funds</span></div>
+</div>
+<div class="article">
+  <h2>What is a Mutual Fund?</h2>
+  <p>Mutual funds are professionally managed financial instruments that pool money from thousands of investors and invest in a diversified portfolio of stocks, bonds, money market instruments, gold, and other assets. At Great Finspire, we help you select the right mutual fund scheme based on your risk profile, financial goals, and investment horizon.</p>
+  <p>When you invest with Great Finspire, you benefit from our AMFI-certified advisors who conduct rigorous fund analysis, portfolio monitoring, and periodic reviews to ensure your investments stay on track toward your goals.</p>
+  <div class="why-invest">
+    <h3>Why Invest in Mutual Funds with Great Finspire?</h3>
+    <div class="why-grid">
+      <div class="why-item"><h5>Expert Guidance</h5><p>Our AMFI-certified advisors analyse 1,000+ schemes and recommend only those that match your specific financial goals and risk appetite.</p></div>
+      <div class="why-item"><h5>Diversification</h5><p>A single mutual fund holds 30–100+ securities, automatically spreading your risk across companies, sectors, and geographies.</p></div>
+      <div class="why-item"><h5>Start with ₹500/mo</h5><p>SIPs allow you to start investing with as little as ₹500 per month, making wealth creation accessible to everyone.</p></div>
+      <div class="why-item"><h5>High Liquidity</h5><p>Open-ended mutual funds can be redeemed any time (T+3 days). Your money is never locked up unnecessarily.</p></div>
+      <div class="why-item"><h5>Tax Efficiency</h5><p>ELSS funds offer ₹1.5L deduction under Section 80C. Long-term equity gains up to ₹1L per year are completely tax-free.</p></div>
+      <div class="why-item"><h5>SEBI Regulated</h5><p>All mutual funds are strictly regulated by SEBI and AMFI, ensuring transparency, fair NAV pricing, and complete investor protection.</p></div>
+    </div>
+  </div>
+  <h2>Types of Mutual Funds</h2>
+  <div class="mf-types">
+    <div class="mf-type"><div class="mf-icon">📈</div><h4>Equity Funds</h4><p>Invest primarily in stocks. Ideal for long-term goals (5+ years). Includes Large Cap, Mid Cap, Small Cap, Multi Cap, Flexi Cap, and Sectoral funds. Higher risk but historically the highest returns over the long term.</p></div>
+    <div class="mf-type"><div class="mf-icon">🏦</div><h4>Debt Funds</h4><p>Invest in bonds, government securities, and fixed income instruments. Lower risk. Ideal for short to medium-term goals. Offer better post-tax returns than FDs for investors in higher tax brackets.</p></div>
+    <div class="mf-type"><div class="mf-icon">⚖️</div><h4>Hybrid Funds</h4><p>Invest in both equity and debt. Balanced Advantage Funds dynamically manage the equity-debt ratio. Ideal for moderate-risk investors who want both growth and stability.</p></div>
+    <div class="mf-type"><div class="mf-icon">🛡️</div><h4>ELSS (Tax Saving)</h4><p>Equity-linked saving schemes with a 3-year lock-in period. Eligible for ₹1.5 lakh deduction under Section 80C. The dual benefit of tax saving and long-term wealth creation.</p></div>
+  </div>
+  <h2>Frequently Asked Questions</h2>
+  <div id="mfFaqs"></div>
+</div>
+<div class="cta-strip">
+  <div><h3>Start Your Investment Journey with Great Finspire</h3><p>Our AMFI-certified advisors will help you choose the right funds for your goals.</p></div>
+  <a href="contact.html" class="btn-cta">Get Started →</a>
+</div>
+<div id="shared-footer"></div>
+<script src="shared.js"></script>
+<script>
+var FAQS=[
+  {q:'What is NAV in mutual funds?',a:'NAV (Net Asset Value) is the per-unit price of a mutual fund scheme. It is calculated daily by dividing the total value of all assets minus liabilities by the total number of units outstanding. Great Finspire provides daily NAV updates for all recommended funds.'},
+  {q:'What is the difference between SIP and lumpsum?',a:'SIP (Systematic Investment Plan) means investing a fixed amount regularly (monthly/quarterly). Lumpsum means investing a large amount at once. SIP reduces timing risk through rupee-cost averaging. Great Finspire advisors help you decide the right approach based on your cash flow and market conditions.'},
+  {q:'How long should I stay invested in equity mutual funds?',a:'For equity funds, a minimum investment horizon of 5–7 years is recommended. Equity markets can be volatile in the short term, but historically have generated returns of 12–15% CAGR over long periods. Great Finspire will help you stay disciplined during market volatility.'},
+  {q:'Are mutual fund returns guaranteed?',a:'No. Mutual fund investments are subject to market risks. Past performance does not guarantee future returns. However, well-diversified equity funds managed by Great Finspire have historically generated strong long-term returns for our clients.'},
+  {q:'How are mutual fund gains taxed in India?',a:'Equity funds: gains held over 1 year are LTCG taxed at 10% above ₹1 lakh. Gains held under 1 year are STCG taxed at 15%. For debt funds, gains are taxed as per your income slab regardless of holding period after the 2023 Budget changes.'},
+];
+document.getElementById('mfFaqs').innerHTML=FAQS.map(function(f){return'<div class="faq-item"><div class="faq-question" onclick="toggleFAQ(this)">'+f.q+'<span class="faq-toggle">+</span></div><div class="faq-answer">'+f.a+'</div></div>';}).join('');
+function toggleFAQ(el){var ans=el.nextElementSibling,tog=el.querySelector('.faq-toggle'),open=ans.classList.contains('open');document.querySelectorAll('.faq-answer').forEach(function(a){a.classList.remove('open');});document.querySelectorAll('.faq-toggle').forEach(function(t){t.textContent='+';});if(!open){ans.classList.add('open');tog.textContent='−';}}
+</script>
+</body>
+</html>
